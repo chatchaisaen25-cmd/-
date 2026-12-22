@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#bae6fd" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>บันทึกประจำวันฤดูผลิต แผนกรีไฟน์ &amp; Concern / Kaizen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Ambient Sky Glass Background Orbs -->
+  <div class="bg-orbs" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar (Desktop Glass) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+            <path d="M9 12h6" />
+            <path d="M9 16h6" />
+            <path d="M9 8h1" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Refine Logbook</h1>
+          <span>บันทึกเปลี่ยนกะ &amp; Kaizen</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="เมนูหลัก">
+        <button class="nav-item active" data-view="shift-logbook" type="button">
+          <span class="nav-icon">
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect class="svg-tint" x="5" y="4" width="14" height="17" rx="2.5" />
+              <path d="M9 4.5h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v.5a1 1 0 0 0 1 1Z" />
+              <path d="M9 10h6M9 14h6M9 18h4" />
+            </svg>
+          </span>
+          <span class="nav-label">บันทึกเปลี่ยนกะ</span>
+          <span class="nav-badge" id="badge-today-logs" title="รายการบันทึกทั้งหมด">0</span>
+        </button>
+
+        <button class="nav-item" data-view="work-orders" type="button">
+          <span class="nav-icon">
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="svg-tint" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z" />
+            </svg>
+          </span>
+          <span class="nav-label">ใบงานแจ้งซ่อม</span>
+          <span class="nav-badge nav-badge-warn" id="badge-open-wo" title="ใบแจ้งซ่อมที่ยังไม่ปิด">0</span>
+        </button>
+
+        <button class="nav-item" data-view="dashboard" type="button">
+          <span class="nav-icon">
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect class="svg-tint" x="3.5" y="12.5" width="4" height="7.5" rx="1.2" />
+              <rect class="svg-tint" x="10" y="7.5" width="4" height="12.5" rx="1.2" />
+              <rect class="svg-tint" x="16.5" y="4" width="4" height="16" rx="1.2" />
+            </svg>
+          </span>
+          <span class="nav-label">แดชบอร์ดสรุปภาพรวม</span>
+        </button>
+
+        <div class="nav-group-label">Concern List &amp; Kaizen</div>
+        <button class="nav-item" data-view="concern-form" type="button">
+          <span class="nav-icon">
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="svg-tint" d="M9 15.5c-1.8-1.1-3-3.1-3-5.3a6 6 0 1 1 12 0c0 2.2-1.2 4.2-3 5.3-.5.3-.8.9-.8 1.5v.5H9.8v-.5c0-.6-.3-1.2-.8-1.5Z" />
+              <path d="M9.8 20h4.4M10.5 22h3" />
+            </svg>
+          </span>
+          <span class="nav-label">แจ้ง Concern / Kaizen</span>
+        </button>
+        <button class="nav-item" data-view="concern-tracker" type="button">
+          <span class="nav-icon">
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle class="svg-tint" cx="12" cy="12" r="8.5" />
+              <circle cx="12" cy="12" r="4.5" />
+              <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+          <span class="nav-label">ติดตาม Concern &amp; Kaizen</span>
+          <span class="nav-badge nav-badge-warn" id="badge-open-concerns" title="รายการที่ยังไม่ปิด">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="footer-section-title">Google Sheet &amp; ส่งออก</div>
+        <div class="footer-actions">
+          <button class="btn-glass btn-sm" id="btn-cloud-settings" type="button">
+            ☁️ ตั้งค่า / ซิงค์ Google Sheet
+          </button>
+          <button class="btn-glass btn-sm" id="btn-export-shift-csv" type="button">
+            📥 Export บันทึกกะ (Excel)
+          </button>
+          <button class="btn-glass btn-sm" id="btn-export-wo-csv" type="button">
+            📥 Export ใบแจ้งซ่อม (Excel)
+          </button>
+          <button class="btn-glass btn-sm" id="btn-export-concern-csv" type="button">
+            📥 Export Concern (Excel)
+          </button>
+          <button class="btn-glass btn-sm" id="btn-print-log-table" type="button">
+            🖨️ พิมพ์ตารางบันทึกประจำวัน
+          </button>
+          <div class="footer-row">
+            <button class="btn-glass btn-xs" id="btn-backup-json" type="button">💾 สำรอง</button>
+            <button class="btn-glass btn-xs" id="btn-restore-json" type="button">📂 กู้คืน</button>
+            <button class="btn-glass btn-xs" id="btn-reset-demo" type="button">↺ รีเซ็ต</button>
+          </div>
+          <input type="file" id="input-restore-file" accept=".json,application/json" hidden />
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrapper">
+      <!-- Top Glass Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="page-heading">
+            <h2 id="page-title">บันทึกประจำวันฤดูผลิต แผนกรีไฟน์</h2>
+            <p id="page-subtitle">บันทึกเหตุการณ์เปลี่ยนกะ ปัญหาเครื่องจักร และส่งต่อ Concern / Kaizen</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="pill pill-slate" id="cloud-status-pill" title="สถานะการเชื่อมต่อ Google Sheet" style="cursor:pointer;">⚪ ออฟไลน์</button>
+          <div class="live-clock" id="live-clock" aria-live="polite"></div>
+          <button class="btn btn-primary btn-sm" id="quick-add-log" type="button">+ บันทึกกะ</button>
+          <button class="btn btn-teal btn-sm" id="quick-new-concern" type="button">+ Kaizen</button>
+          <button class="btn btn-outline btn-icon-only mobile-only" id="btn-open-tools" type="button" aria-label="เครื่องมือส่งออกและสำรองข้อมูล" title="ส่งออก / สำรองข้อมูล">
+            <svg class="nav-svg" style="width:19px;height:19px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle class="svg-tint" cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Shared Datalists -->
+      <datalist id="dept-suggestions">
+        <option value="รีไฟน์ LE"></option>
+        <option value="รีไฟน์ หม้อกรอง"></option>
+        <option value="รีไฟน์ เคี่ยว/ปั่น"></option>
+        <option value="รีไฟน์ Silo/บรรจุ"></option>
+        <option value="เครื่องมือวัด"></option>
+        <option value="ไฟฟ้า/ซ่อมบำรุง"></option>
+      </datalist>
+
+      <datalist id="type-suggestions">
+        <option value="การสื่อสารทั่วไป"></option>
+        <option value="ปัญหาเครื่องจักร"></option>
+        <option value="หยุดละลายน้ำตาล/หยุดโหลดน้ำตาล"></option>
+        <option value="ปรับพารามิเตอร์/คุณภาพ"></option>
+        <option value="เครื่องมือวัด/ไฟฟ้า"></option>
+        <option value="ความปลอดภัย/5ส"></option>
+        <option value="งานค้างส่งต่อกะ"></option>
+      </datalist>
+
+      <datalist id="recorder-suggestions">
+        <option value="เอรวรรณ"></option>
+        <option value="ธีระศักดิ์"></option>
+        <option value="วรพจน์"></option>
+        <option value="ต้นตระการ"></option>
+        <option value="พัฒนพงษ์"></option>
+        <option value="นิคม"></option>
+        <option value="ณัฐวุฒิ"></option>
+      </datalist>
+
+      <datalist id="machine-suggestions">
+        <option value="07P24-1"></option>
+        <option value="03H15"></option>
+        <option value="USV08058"></option>
+        <option value="Silo 2"></option>
+        <option value="หม้อกรอง Step 1 / หม้อ 3"></option>
+        <option value="หม้อกรอง Step 1 / No.1"></option>
+        <option value="หม้อกรอง Step 2 / หม้อ 3"></option>
+      </datalist>
+
+      <!-- Main Dynamic Content -->
+      <main class="main-content" id="main-content">
+
+        <!-- VIEW 1: SHIFT LOGBOOK (EXACT REFINERY FORM + RESPONSIVE CARD/TABLE) -->
+        <section class="view active" id="view-shift-logbook" aria-label="บันทึกประจำวันฤดูผลิต แผนกรีไฟน์">
+
+          <!-- Quick Entry Glass Card -->
+          <div class="card entry-card" id="log-entry-card">
+            <div class="card-header entry-card-header">
+              <div class="entry-header-text">
+                <h3 id="log-form-heading">📝 บันทึกข้อมูลระหว่างเปลี่ยนกะ</h3>
+                <p class="card-sub">กรอกเวลาและถึงเวลาเพื่อคำนวณเวลารวมอัตโนมัติ</p>
+              </div>
+              <div class="action-group">
+                <button type="button" class="btn btn-outline btn-xs" id="btn-set-now">🕒 ตอนนี้</button>
+                <button type="button" class="btn btn-outline btn-xs" id="btn-reset-log-form">ล้าง</button>
+                <button type="button" class="btn btn-outline btn-xs" id="btn-toggle-entry-form" aria-expanded="true">พับฟอร์ม ▲</button>
+              </div>
+            </div>
+
+            <form id="shift-entry-form" class="card-body" novalidate>
+              <input type="hidden" id="le-id" />
+
+              <!-- Row 1: Date + Recorder (2 cols on mobile) -->
+              <div class="entry-grid-top">
+                <div class="field">
+                  <label for="le-date">วันที่ (DATE) <span class="req">*</span></label>
+                  <input type="date" id="le-date" required />
+                </div>
+                <div class="field">
+                  <label for="le-recorder">ผู้บันทึก <span class="req">*</span></label>
+                  <select id="le-recorder" required>
+                    <option value="">-- เลือกผู้บันทึก --</option>
+                    <option value="เอรวรรณ">เอรวรรณ</option>
+                    <option value="ธีระศักดิ์">ธีระศักดิ์</option>
+                    <option value="วรพจน์">วรพจน์</option>
+                    <option value="ต้นตระการ">ต้นตระการ</option>
+                    <option value="พัฒนพงษ์">พัฒนพงษ์</option>
+                    <option value="นิคม">นิคม</option>
+                    <option value="ณัฐวุฒิ">ณัฐวุฒิ</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Row 2: Time + To Time + Total (3 cols even on mobile!) -->
+              <div class="entry-grid-time">
+                <div class="field">
+                  <label for="le-time">เวลา <span class="req">*</span></label>
+                  <input type="time" id="le-time" required />
+                </div>
+                <div class="field">
+                  <label for="le-to-time">ถึงเวลา <span class="req hidden" id="le-to-time-req">*</span></label>
+                  <input type="time" id="le-to-time" />
+                </div>
+                <div class="field">
+                  <label for="le-total">เวลารวม</label>
+                  <input type="text" id="le-total" readonly placeholder="อัตโนมัติ" class="input-computed" />
+                </div>
+              </div>
+
+              <!-- Row 3: Type + Dept + Machine -->
+              <div class="entry-grid-meta">
+                <div class="field">
+                  <label for="le-type">ชนิด (TYPE) <span class="req">*</span></label>
+                  <select id="le-type" required>
+                    <option value="การสื่อสารทั่วไป">การสื่อสารทั่วไป</option>
+                    <option value="ปัญหาเครื่องจักร">ปัญหาเครื่องจักร</option>
+                    <option value="หยุดละลายน้ำตาล/หยุดโหลดน้ำตาล">หยุดละลายน้ำตาล/หยุดโหลดน้ำตาล</option>
+                    <option value="ปรับพารามิเตอร์/คุณภาพ">ปรับพารามิเตอร์/คุณภาพ</option>
+                    <option value="เครื่องมือวัด/ไฟฟ้า">เครื่องมือวัด/ไฟฟ้า</option>
+                    <option value="ความปลอดภัย/5ส">ความปลอดภัย/5ส</option>
+                    <option value="งานค้างส่งต่อกะ">งานค้างส่งต่อกะ</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="le-dept">แผนก (Dept) <span class="req">*</span></label>
+                  <input type="text" id="le-dept" list="dept-suggestions" value="รีไฟน์ LE" placeholder="รีไฟน์ LE" required />
+                </div>
+                <div class="field field-machine">
+                  <label for="le-machine">หมายเลขเครื่องจักร (Machine No.)</label>
+                  <div class="machine-input-wrap">
+                    <input type="text" id="le-machine" autocomplete="off" placeholder="พิมพ์รหัส/ชื่อ เช่น 07P24-1, Filter press..." />
+                    <button type="button" class="btn-machine-search" data-open-machine-picker="le-machine" title="ค้นหาจากรายการเครื่องจักรทั้งหมด">
+                      <svg class="inline-svg" style="margin:0;width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.5-3.5"/></svg>
+                      <span>ค้นหา</span>
+                    </button>
+                    <div class="machine-ac-list hidden" id="ac-le-machine"></div>
+                  </div>
+                  <div class="machine-selected-name hidden" id="name-le-machine"></div>
+                </div>
+              </div>
+
+              <div class="stop-alert-box hidden" id="le-stop-alert" role="alert">
+                <svg class="stop-alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9.5" />
+                  <path d="M12 8v5" />
+                  <circle cx="12" cy="16.5" r="0.8" fill="currentColor" stroke="none" />
+                </svg>
+                <span><strong>แจ้งเตือน:</strong> ให้ระบุเวลาเริ่มหยุดละลาย ถึง เวลากลับมาละลายปกติ พร้อมระบุสาเหตุ ลงในช่องรายละเอียด ถึงจะกดบันทึกลงตารางได้</span>
+              </div>
+
+              <div class="field">
+                <label for="le-detail">รายละเอียด / ปัญหา / การแก้ไข (Detail) <span class="req">*</span></label>
+                <textarea id="le-detail" rows="2" placeholder="ระบุเหตุการณ์ ปัญหาที่พบ ค่าพารามิเตอร์ที่ปรับ หรือการแก้ไขที่ดำเนินการแล้ว" required></textarea>
+              </div>
+
+              <!-- Photo Capture & Upload -->
+              <div class="field mt-12">
+                <label>รูปภาพประกอบ (ถ่ายรูป / อัปโหลดรูป สูงสุด 4 รูป)</label>
+                <div class="photo-action-row">
+                  <button type="button" class="btn-photo-action" id="btn-le-camera">
+                    <svg class="nav-svg" style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path class="svg-tint" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z" />
+                      <circle cx="12" cy="13" r="4" />
+                    </svg>
+                    <span>ถ่ายรูป</span>
+                  </button>
+                  <button type="button" class="btn-photo-action" id="btn-le-upload">
+                    <svg class="nav-svg" style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect class="svg-tint" x="3" y="3" width="18" height="18" rx="2.5" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <path d="m21 15-5-5L5 21" />
+                    </svg>
+                    <span>อัปโหลดรูป</span>
+                  </button>
+                  <input type="file" id="le-camera-input" accept="image/*" capture="environment" hidden />
+                  <input type="file" id="le-upload-input" accept="image/*" multiple hidden />
+                </div>
+                <div class="photo-thumb-grid" id="le-photo-preview"></div>
+              </div>
+
+              <div class="entry-form-footer" style="justify-content:flex-end;">
+                <div class="action-group entry-submit-group">
+                  <button type="button" class="btn btn-outline btn-sm hidden" id="btn-cancel-edit-log">ยกเลิก</button>
+                  <button type="submit" class="btn btn-primary btn-full-mobile" id="btn-submit-log">💾 บันทึกลงตาราง</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Filter & Summary Glass Bar -->
+          <div class="card filter-bar mt-12">
+            <div class="filter-grid filter-grid-logs">
+              <div class="field field-search-span">
+                <input type="search" id="lf-search" placeholder="🔍 ค้นหารายละเอียด, เครื่องจักร, ผู้บันทึก..." />
+              </div>
+              <div class="field">
+                <input type="date" id="lf-date" title="กรองตามวันที่" />
+              </div>
+              <div class="field">
+                <select id="lf-type">
+                  <option value="">ทุกชนิด (TYPE)</option>
+                  <option value="การสื่อสารทั่วไป">การสื่อสารทั่วไป</option>
+                  <option value="ปัญหาเครื่องจักร">ปัญหาเครื่องจักร</option>
+                  <option value="หยุดละลายน้ำตาล/หยุดโหลดน้ำตาล">หยุดละลายน้ำตาล/หยุดโหลดน้ำตาล</option>
+                  <option value="ปรับพารามิเตอร์/คุณภาพ">ปรับพารามิเตอร์/คุณภาพ</option>
+                  <option value="เครื่องมือวัด/ไฟฟ้า">เครื่องมือวัด/ไฟฟ้า</option>
+                  <option value="ความปลอดภัย/5ส">ความปลอดภัย/5ส</option>
+                  <option value="งานค้างส่งต่อกะ">งานค้างส่งต่อกะ</option>
+                </select>
+              </div>
+              <div class="field">
+                <select id="lf-recorder" title="กรองผู้บันทึก">
+                  <option value="">ผู้บันทึกทั้งหมด</option>
+                  <option value="เอรวรรณ">เอรวรรณ</option>
+                  <option value="ธีระศักดิ์">ธีระศักดิ์</option>
+                  <option value="วรพจน์">วรพจน์</option>
+                  <option value="ต้นตระการ">ต้นตระการ</option>
+                  <option value="พัฒนพงษ์">พัฒนพงษ์</option>
+                  <option value="นิคม">นิคม</option>
+                  <option value="ณัฐวุฒิ">ณัฐวุฒิ</option>
+                </select>
+              </div>
+              <div class="action-group filter-actions-row">
+                <button type="button" class="btn btn-outline btn-xs" id="lf-clear-btn">ล้างกรอง</button>
+                <button type="button" class="btn btn-outline btn-xs" data-action-export="shifts">📥 Excel</button>
+                <button type="button" class="btn btn-outline btn-xs" id="btn-print-filtered-logs">🖨️ พิมพ์</button>
+              </div>
+            </div>
+
+            <div class="summary-strip" id="log-summary-strip"></div>
+          </div>
+
+          <!-- Refinery Sheet Header + Mode Switcher -->
+          <div class="refine-sheet-card">
+            <div class="refine-sheet-titlebar">
+              <div>
+                <span class="refine-sheet-title">บันทึกประจำวันฤดูผลิต แผนกรีไฟน์</span>
+                <div class="refine-sheet-meta" id="refine-sheet-meta"></div>
+              </div>
+              <div class="view-toggle" role="group" aria-label="สลับมุมมองรายการบันทึกกะ">
+                <button type="button" class="toggle-btn" id="log-mode-cards">
+                  <svg class="inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="16" height="6.5" rx="1.8"/></svg>
+                  การ์ด
+                </button>
+                <button type="button" class="toggle-btn active" id="log-mode-table">
+                  <svg class="inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/></svg>
+                  ตาราง
+                </button>
+              </div>
+            </div>
+
+            <!-- Mobile-Friendly Full-Screen Cards Container -->
+            <div id="refine-log-cards" class="mobile-log-cards hidden"></div>
+
+            <!-- Classic 9-Column Refinery Spreadsheet Table -->
+            <div class="table-scroll" id="refine-log-table-wrap">
+              <table class="refine-table" id="refine-log-table">
+                <thead>
+                  <tr>
+                    <th class="col-date">วันที่<br /><span>DATE</span></th>
+                    <th class="col-time">เวลา<br /><span>Time</span></th>
+                    <th class="col-time">ถึงเวลา<br /><span>To Time</span></th>
+                    <th class="col-total">เวลารวม<br /><span>Total</span></th>
+                    <th class="col-type">ชนิด<br /><span>TYPE</span></th>
+                    <th class="col-dept">แผนก<br /><span>Department</span></th>
+                    <th class="col-machine">หมายเลขเครื่องจักร<br /><span>Machine Number</span></th>
+                    <th class="col-detail">รายละเอียด /ปัญหา /การแก้ไข<br /><span>Detail</span></th>
+                    <th class="col-recorder">ผู้บันทึก<br /><span>Recorder</span></th>
+                    <th class="col-actions">จัดการ<br /><span>Action</span></th>
+                  </tr>
+                </thead>
+                <tbody id="refine-log-tbody"></tbody>
+              </table>
+            </div>
+
+            <!-- Pagination Bar (5 items per page) -->
+            <div class="pagination-bar" id="refine-log-pagination"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 1.5: MAINTENANCE WORK ORDERS (ใบงานแจ้งซ่อม) -->
+        <section class="view" id="view-work-orders" aria-label="ใบงานแจ้งซ่อมเครื่องจักร">
+          <!-- Work Order Form Card -->
+          <div class="card entry-card" id="wo-entry-card">
+            <div class="card-header entry-card-header">
+              <div>
+                <h3 id="wo-form-heading">ใบงานแจ้งซ่อมเครื่องจักร (Work Order)</h3>
+                <p class="card-sub">เปิดใบแจ้งซ่อมจากปัญหาเครื่องจักร พร้อมระบุหน่วยงานซ่อม ความเร่งด่วน และติดตามผลการซ่อม</p>
+              </div>
+              <div class="action-group">
+                <button type="button" class="btn btn-outline btn-xs" id="wo-btn-reset">ล้างฟอร์ม</button>
+                <button type="button" class="btn btn-outline btn-xs" id="btn-toggle-wo-form" aria-expanded="true">พับฟอร์ม ▲</button>
+              </div>
+            </div>
+
+            <form id="work-order-form" class="card-body" novalidate>
+              <input type="hidden" id="wo-id" />
+              <input type="hidden" id="wo-linked-log-id" />
+
+              <div class="linked-banner hidden" id="wo-linked-log-banner" style="margin-bottom:10px;">
+                <span class="nav-icon" style="color:#0284c7;">
+                  <svg class="nav-svg" style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                </span>
+                <div id="wo-linked-log-text"></div>
+                <button type="button" class="btn btn-ghost btn-xs" id="wo-unlink-log">ยกเลิกลิงก์</button>
+              </div>
+
+              <div class="entry-grid-time">
+                <div class="field">
+                  <label for="wo-date">วันที่แจ้ง <span class="req">*</span></label>
+                  <input type="date" id="wo-date" required />
+                </div>
+                <div class="field">
+                  <label for="wo-time">เวลาที่พบ <span class="req">*</span></label>
+                  <input type="time" id="wo-time" required />
+                </div>
+                <div class="field">
+                  <label for="wo-requester">ผู้แจ้งซ่อม <span class="req">*</span></label>
+                  <select id="wo-requester" required>
+                    <option value="">-- เลือกผู้แจ้ง --</option>
+                    <option value="เอรวรรณ">เอรวรรณ</option>
+                    <option value="ธีระศักดิ์">ธีระศักดิ์</option>
+                    <option value="วรพจน์">วรพจน์</option>
+                    <option value="ต้นตระการ">ต้นตระการ</option>
+                    <option value="พัฒนพงษ์">พัฒนพงษ์</option>
+                    <option value="นิคม">นิคม</option>
+                    <option value="ณัฐวุฒิ">ณัฐวุฒิ</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-grid form-grid-2">
+                <div class="field">
+                  <label for="wo-machine-no">หมายเลขเครื่องจักร (Tag No.) <span class="req">*</span></label>
+                  <div class="machine-input-wrap">
+                    <input type="text" id="wo-machine-no" autocomplete="off" placeholder="พิมพ์รหัส/ชื่อเครื่องจักร..." required />
+                    <button type="button" class="btn-machine-search" data-open-machine-picker="wo-machine-no" title="ค้นหาจากรายการเครื่องจักรทั้งหมด">
+                      <svg class="inline-svg" style="margin:0;width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.5-3.5"/></svg>
+                      <span>ค้นหา</span>
+                    </button>
+                    <div class="machine-ac-list hidden" id="ac-wo-machine-no"></div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="wo-machine-name">ชื่อเครื่องจักร / ตำแหน่ง</label>
+                  <input type="text" id="wo-machine-name" placeholder="ดึงอัตโนมัติจากบันทึกกะหรือรายการเครื่องจักร" />
+                </div>
+              </div>
+
+              <div class="form-grid form-grid-3">
+                <div class="field">
+                  <label for="wo-dept">แผนก <span class="req">*</span></label>
+                  <input type="text" id="wo-dept" list="dept-suggestions" value="รีไฟน์ LE" required />
+                </div>
+                <div class="field">
+                  <label for="wo-team">หน่วยงานซ่อมบำรุง <span class="req">*</span></label>
+                  <select id="wo-team" required>
+                    <option value="ซ่อมบำรุงเครื่องกล (Mechanical)">ซ่อมบำรุงเครื่องกล (Mechanical)</option>
+                    <option value="ซ่อมบำรุงไฟฟ้า (Electrical)">ซ่อมบำรุงไฟฟ้า (Electrical)</option>
+                    <option value="เครื่องมือวัดและควบคุม (Instrument)">เครื่องมือวัดและควบคุม (Instrument)</option>
+                    <option value="เชื่อม/สร้าง/โครงสร้าง (Welding)">เชื่อม/สร้าง/โครงสร้าง (Welding)</option>
+                    <option value="ผู้รับเหมาภายนอก (Vendor)">ผู้รับเหมาภายนอก (Vendor)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="wo-urgency">ระดับความเร่งด่วน <span class="req">*</span></label>
+                  <select id="wo-urgency" required>
+                    <option value="breakdown">🔴 ฉุกเฉิน / หยุดผลิต (Breakdown)</option>
+                    <option value="urgent" selected>🟡 ด่วน (เดินเครื่องชั่วคราวได้)</option>
+                    <option value="normal">🔵 ตามแผน / รอหยุดซ่อม (PM)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="wo-symptom">อาการเสีย / ความผิดปกติที่พบ <span class="req">*</span></label>
+                <textarea id="wo-symptom" rows="2" placeholder="ระบุอาการผิดปกติ เสียงดัง รั่วซึม ทริป หรือจุดชำรุดให้ชัดเจน" required></textarea>
+              </div>
+
+              <!-- Maintenance Execution & Sign-off Section -->
+              <div class="wo-exec-box mt-12">
+                <div class="wo-exec-title">ส่วนบันทึกผลการซ่อมและตรวจรับงาน (Maintenance Execution)</div>
+                <div class="form-grid form-grid-3">
+                  <div class="field">
+                    <label for="wo-status">สถานะใบงาน</label>
+                    <select id="wo-status">
+                      <option value="requested">🔵 แจ้งซ่อมแล้ว (Requested)</option>
+                      <option value="in_repair">🟡 กำลังดำเนินการซ่อม (In Repair)</option>
+                      <option value="waiting_part">🟣 รออะไหล่ / รอหยุดเครื่อง</option>
+                      <option value="completed">🟢 ซ่อมเสร็จ / ตรวจรับแล้ว</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="wo-technician">ช่างผู้รับผิดชอบ</label>
+                    <input type="text" id="wo-technician" placeholder="ชื่อช่าง / ทีมซ่อมบำรุง" />
+                  </div>
+                  <div class="field">
+                    <label for="wo-inspector">ผู้ตรวจรับงาน (ฝ่ายผลิต)</label>
+                    <select id="wo-inspector">
+                      <option value="">-- ยังไม่ตรวจรับ --</option>
+                      <option value="เอรวรรณ">เอรวรรณ</option>
+                      <option value="ธีระศักดิ์">ธีระศักดิ์</option>
+                      <option value="วรพจน์">วรพจน์</option>
+                      <option value="ต้นตระการ">ต้นตระการ</option>
+                      <option value="พัฒนพงษ์">พัฒนพงษ์</option>
+                      <option value="นิคม">นิคม</option>
+                      <option value="ณัฐวุฒิ">ณัฐวุฒิ</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-grid form-grid-2">
+                  <div class="field">
+                    <label for="wo-action">รายละเอียดการซ่อม / การแก้ไข</label>
+                    <textarea id="wo-action" rows="2" placeholder="สรุปสิ่งที่ช่างดำเนินการแก้ไขและผลทดสอบ"></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="wo-parts">อะไหล่ / วัสดุที่เปลี่ยน</label>
+                    <textarea id="wo-parts" rows="2" placeholder="ระบุรายการอะไหล่ที่ใช้ (ถ้ามี)"></textarea>
+                  </div>
+                </div>
+                <div class="field mt-12">
+                  <label>รูปภาพจุดที่ชำรุด / หลังซ่อม (ถ่ายรูป หรือ อัปโหลด สูงสุด 4 รูป)</label>
+                  <div class="photo-action-row">
+                    <button type="button" class="btn-photo-action" id="btn-wo-camera">
+                      <svg class="nav-svg" style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path class="svg-tint" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z" />
+                        <circle cx="12" cy="13" r="4" />
+                      </svg>
+                      <span>ถ่ายรูป</span>
+                    </button>
+                    <button type="button" class="btn-photo-action" id="btn-wo-upload">
+                      <svg class="nav-svg" style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect class="svg-tint" x="3" y="3" width="18" height="18" rx="2.5" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <path d="m21 15-5-5L5 21" />
+                      </svg>
+                      <span>อัปโหลดรูป</span>
+                    </button>
+                    <input type="file" id="wo-camera-input" accept="image/*" capture="environment" hidden />
+                    <input type="file" id="wo-photo" accept="image/*" multiple hidden />
+                  </div>
+                  <div class="photo-thumb-grid" id="preview-wo-photo"></div>
+                </div>
+              </div>
+
+              <div class="entry-form-footer">
+                <div class="action-group entry-submit-group">
+                  <button type="button" class="btn btn-outline btn-sm hidden" id="btn-cancel-edit-wo">ยกเลิก</button>
+                  <button type="submit" class="btn btn-primary btn-full-mobile" id="wo-btn-submit">💾 บันทึกใบงานแจ้งซ่อม</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Work Order Filter Bar -->
+          <div class="card filter-bar mt-12">
+            <div class="filter-grid filter-grid-logs">
+              <div class="field field-search-span">
+                <input type="search" id="wf-search" placeholder="🔍 ค้นหาเลขใบงาน, เครื่องจักร, อาการเสีย, ช่าง..." />
+              </div>
+              <div class="field">
+                <select id="wf-team">
+                  <option value="">ทุกหน่วยงานซ่อม</option>
+                  <option value="ซ่อมบำรุงเครื่องกล (Mechanical)">เครื่องกล</option>
+                  <option value="ซ่อมบำรุงไฟฟ้า (Electrical)">ไฟฟ้า</option>
+                  <option value="เครื่องมือวัดและควบคุม (Instrument)">เครื่องมือวัด</option>
+                  <option value="เชื่อม/สร้าง/โครงสร้าง (Welding)">เชื่อม/สร้าง</option>
+                  <option value="ผู้รับเหมาภายนอก (Vendor)">ผู้รับเหมา</option>
+                </select>
+              </div>
+              <div class="field">
+                <select id="wf-urgency">
+                  <option value="">ทุกความเร่งด่วน</option>
+                  <option value="breakdown">🔴 ฉุกเฉิน / หยุดผลิต</option>
+                  <option value="urgent">🟡 ด่วน</option>
+                  <option value="normal">🔵 ตามแผน</option>
+                </select>
+              </div>
+              <div class="field">
+                <select id="wf-status">
+                  <option value="">ทุกสถานะใบงาน</option>
+                  <option value="requested">🔵 แจ้งซ่อมแล้ว</option>
+                  <option value="in_repair">🟡 กำลังซ่อม</option>
+                  <option value="waiting_part">🟣 รออะไหล่</option>
+                  <option value="completed">🟢 ซ่อมเสร็จแล้ว</option>
+                </select>
+              </div>
+              <div class="action-group filter-actions-row">
+                <button type="button" class="btn btn-outline btn-xs" id="wf-clear-btn">ล้างกรอง</button>
+                <button type="button" class="btn btn-outline btn-xs" data-action-export="workorders">📥 Excel</button>
+              </div>
+            </div>
+            <div class="summary-strip" id="wo-summary-strip"></div>
+          </div>
+
+          <!-- Work Orders List -->
+          <div id="wo-list-container" class="mobile-concern-list"></div>
+        </section>
+
+        <!-- VIEW 2: DASHBOARD -->
+        <section class="view" id="view-dashboard" aria-label="ภาพรวม">
+          <div class="kpi-grid" id="dashboard-kpis"></div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>📋 บันทึกเหตุการณ์ล่าสุด</h3>
+                  <p class="card-sub">เหตุการณ์ล่าสุดจากแผนกรีไฟน์ ส่งต่อ Concern / Kaizen ได้ทันที</p>
+                </div>
+                <button class="btn btn-outline btn-xs" data-nav-go="shift-logbook" type="button">ดูทั้งหมด →</button>
+              </div>
+              <div class="card-body" id="dashboard-recent-logs"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>⏱️ หยุดเครื่อง &amp; ปัญหาเครื่องจักร</h3>
+                  <p class="card-sub">สรุปเหตุการณ์ Downtime และปัญหาเครื่องจักร</p>
+                </div>
+                <span class="pill pill-red" id="dash-downtime-total">0:00 ชม.</span>
+              </div>
+              <div class="card-body" id="dashboard-downtime-list"></div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid dashboard-grid-wide">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>🎯 Concern &amp; Kaizen ที่กำลังดำเนินการ</h3>
+                  <p class="card-sub">รายการปัญหาและข้อเสนอปรับปรุงที่ยังไม่ปิด</p>
+                </div>
+                <button class="btn btn-outline btn-xs" data-nav-go="concern-tracker" type="button">จัดการ →</button>
+              </div>
+              <div class="card-body" id="dashboard-active-concerns"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>📈 สรุปสถานะ Concern &amp; Kaizen</h3>
+                  <p class="card-sub">ความคืบหน้าการแก้ไขและปรับปรุงงาน</p>
+                </div>
+              </div>
+              <div class="card-body" id="dashboard-breakdown"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: CONCERN / KAIZEN FORM -->
+        <section class="view" id="view-concern-form" aria-label="แบบฟอร์ม Concern List และ Kaizen">
+          <form id="concern-kaizen-form" class="form-container" novalidate>
+            <input type="hidden" id="cf-id" />
+
+            <div class="form-banner form-banner-teal">
+              <div>
+                <h3 id="cf-form-heading">แบบฟอร์ม Concern List / ปรับปรุง Kaizen</h3>
+                <p>บันทึกปัญหาหน้างาน วิเคราะห์สาเหตุ หรือเสนอไอเดีย Kaizen เพื่อลด Downtime</p>
+              </div>
+              <div class="form-banner-actions">
+                <button type="button" class="btn btn-outline btn-xs" id="cf-btn-reset">ล้างแบบฟอร์ม</button>
+              </div>
+            </div>
+
+            <div class="linked-banner hidden" id="cf-linked-log-banner">
+              <span class="linked-icon">🔗</span>
+              <div id="cf-linked-log-text"></div>
+              <button type="button" class="btn btn-ghost btn-xs" id="cf-unlink-log">ยกเลิกลิงก์</button>
+            </div>
+
+            <div class="card form-section">
+              <div class="card-header">
+                <h3>1. ประเภทและข้อมูลอ้างอิง</h3>
+              </div>
+              <div class="card-body">
+                <div class="type-selector" role="radiogroup" aria-label="ประเภทรายการ">
+                  <label class="type-card">
+                    <input type="radio" name="cf-type" value="concern" checked />
+                    <div class="type-card-body">
+                      <span class="type-emoji">⚠️</span>
+                      <div>
+                        <strong>Concern List (ปัญหา/ความเสี่ยง)</strong>
+                        <small>บันทึกปัญหาเครื่องจักรหรือความเสี่ยงที่ต้องแก้ไขและป้องกันซ้ำ</small>
+                      </div>
+                    </div>
+                  </label>
+                  <label class="type-card">
+                    <input type="radio" name="cf-type" value="kaizen" />
+                    <div class="type-card-body">
+                      <span class="type-emoji">💡</span>
+                      <div>
+                        <strong>Kaizen (ข้อเสนอปรับปรุงงาน)</strong>
+                        <small>เสนอแนวคิดปรับปรุงงาน ลด Downtime หรือเพิ่มความเสถียรของระบบ</small>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+
+                <div class="form-grid form-grid-4 mt-12">
+                  <div class="field">
+                    <label for="cf-date">วันที่บันทึก <span class="req">*</span></label>
+                    <input type="date" id="cf-date" required />
+                  </div>
+                  <div class="field">
+                    <label for="cf-dept">แผนก <span class="req">*</span></label>
+                    <input type="text" id="cf-dept" list="dept-suggestions" value="รีไฟน์ LE" required />
+                  </div>
+                  <div class="field">
+                    <label for="cf-machine">หมายเลขเครื่องจักร</label>
+                    <div class="machine-input-wrap">
+                      <input type="text" id="cf-machine" autocomplete="off" placeholder="พิมพ์รหัส/ชื่อ..." />
+                      <button type="button" class="btn-machine-search" data-open-machine-picker="cf-machine" title="ค้นหาเครื่องจักร">
+                        <svg class="inline-svg" style="margin:0;width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.5-3.5"/></svg>
+                      </button>
+                      <div class="machine-ac-list hidden" id="ac-cf-machine"></div>
+                    </div>
+                    <div class="machine-selected-name hidden" id="name-cf-machine"></div>
+                  </div>
+                  <div class="field">
+                    <label for="cf-reporter">ผู้แจ้ง / ผู้เสนอ <span class="req">*</span></label>
+                    <input type="text" id="cf-reporter" list="recorder-suggestions" placeholder="ชื่อผู้แจ้ง" required />
+                  </div>
+                </div>
+
+                <div class="form-grid form-grid-3">
+                  <div class="field">
+                    <label for="cf-category">หมวดหมู่ <span class="req">*</span></label>
+                    <select id="cf-category">
+                      <option value="ปัญหาเครื่องจักรและซ่อมบำรุง (Machine)">ปัญหาเครื่องจักรและซ่อมบำรุง (Machine)</option>
+                      <option value="เครื่องมือวัดและไฟฟ้า (Instrument/Elec)">เครื่องมือวัดและไฟฟ้า (Instrument/Elec)</option>
+                      <option value="กระบวนการผลิตและคุณภาพ (Process/Quality)">กระบวนการผลิตและคุณภาพ (Process/Quality)</option>
+                      <option value="การสื่อสารและขั้นตอนงาน (Method/People)">การสื่อสารและขั้นตอนงาน (Method/People)</option>
+                      <option value="ความปลอดภัยและ 5ส (Safety/5S)">ความปลอดภัยและ 5ส (Safety/5S)</option>
+                      <option value="ลดต้นทุน/พลังงาน (Cost/Energy)">ลดต้นทุน/พลังงาน (Cost/Energy)</option>
+                      <option value="อื่นๆ (Other)">อื่นๆ (Other)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="cf-priority">ระดับความสำคัญ <span class="req">*</span></label>
+                    <select id="cf-priority">
+                      <option value="high">🔴 สูง (High - กระทบการผลิต)</option>
+                      <option value="medium" selected>🟡 ปานกลาง (Medium)</option>
+                      <option value="low">🟢 ต่ำ (Low)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="cf-linked-log-select">อ้างอิงบันทึกเปลี่ยนกะ</label>
+                    <select id="cf-linked-log-select">
+                      <option value="">-- ไม่เชื่อมโยง --</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card form-section">
+              <div class="card-header">
+                <h3>2. รายละเอียดปัญหาและข้อเสนอปรับปรุง (Before → After)</h3>
+              </div>
+              <div class="card-body">
+                <div class="field">
+                  <label for="cf-title">หัวข้อปัญหา / ชื่อเรื่อง Kaizen <span class="req">*</span></label>
+                  <input type="text" id="cf-title" placeholder="สรุปสั้นๆ ให้เข้าใจทันที" required />
+                </div>
+
+                <div class="form-grid form-grid-2">
+                  <div class="field">
+                    <label for="cf-problem">สภาพปัจจุบัน / ปัญหาที่พบ (Before) <span class="req">*</span></label>
+                    <textarea id="cf-problem" rows="3" placeholder="อธิบายเหตุการณ์ ผลกระทบ หรือระยะเวลาหยุดเครื่อง" required></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="cf-root-cause">การวิเคราะห์สาเหตุ (Root Cause)</label>
+                    <textarea id="cf-root-cause" rows="3" placeholder="สาเหตุหลักที่ทำให้เกิดปัญหานี้"></textarea>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="cf-proposal">แนวทางแก้ไข / ข้อเสนอปรับปรุง Kaizen (After) <span class="req">*</span></label>
+                  <textarea id="cf-proposal" rows="3" placeholder="ระบุวิธีการแก้ไข ปรับปรุง หรือมาตรการป้องกันซ้ำ" required></textarea>
+                </div>
+
+                <div class="field">
+                  <label>ผลลัพธ์ที่คาดว่าจะได้รับ</label>
+                  <div class="chip-checkbox-group" id="cf-benefits-group">
+                    <label class="chip-check"><input type="checkbox" value="ลด Downtime/หยุดเครื่อง" /><span>⏱️ ลด Downtime</span></label>
+                    <label class="chip-check"><input type="checkbox" value="เพิ่มคุณภาพ/เสถียรภาพผลิต" /><span>✅ เพิ่มคุณภาพผลิต</span></label>
+                    <label class="chip-check"><input type="checkbox" value="เพิ่มความปลอดภัย" /><span>🛡️ ปลอดภัยขึ้น</span></label>
+                    <label class="chip-check"><input type="checkbox" value="ลดต้นทุนซ่อม/สูญเสีย" /><span>💰 ลดต้นทุน</span></label>
+                    <label class="chip-check"><input type="checkbox" value="บำรุงรักษาง่ายขึ้น" /><span>🔧 บำรุงรักษาง่าย</span></label>
+                    <label class="chip-check"><input type="checkbox" value="สื่อสารและ 5ส ดีขึ้น" /><span>✨ 5ส/สื่อสารดีขึ้น</span></label>
+                  </div>
+                </div>
+
+                <div class="form-grid form-grid-2 mt-12">
+                  <div class="field">
+                    <label>รูปก่อนปรับปรุง / ภาพปัญหา (Before)</label>
+                    <div class="photo-action-row">
+                      <button type="button" class="btn-photo-action" id="btn-cf-before-camera">
+                        <svg class="nav-svg" style="width:17px;height:17px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path class="svg-tint" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z" />
+                          <circle cx="12" cy="13" r="4" />
+                        </svg>
+                        <span>ถ่ายรูป</span>
+                      </button>
+                      <button type="button" class="btn-photo-action" id="btn-cf-before-upload">
+                        <svg class="nav-svg" style="width:17px;height:17px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect class="svg-tint" x="3" y="3" width="18" height="18" rx="2.5" />
+                          <circle cx="8.5" cy="8.5" r="1.5" />
+                          <path d="m21 15-5-5L5 21" />
+                        </svg>
+                        <span>อัปโหลดรูป</span>
+                      </button>
+                      <input type="file" id="cf-photo-before-camera" accept="image/*" capture="environment" hidden />
+                      <input type="file" id="cf-photo-before" accept="image/*" hidden />
+                    </div>
+                    <div class="photo-preview" id="preview-photo-before"></div>
+                  </div>
+                  <div class="field">
+                    <label>รูปหลังปรับปรุง (After)</label>
+                    <div class="photo-action-row">
+                      <button type="button" class="btn-photo-action" id="btn-cf-after-camera">
+                        <svg class="nav-svg" style="width:17px;height:17px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path class="svg-tint" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z" />
+                          <circle cx="12" cy="13" r="4" />
+                        </svg>
+                        <span>ถ่ายรูป</span>
+                      </button>
+                      <button type="button" class="btn-photo-action" id="btn-cf-after-upload">
+                        <svg class="nav-svg" style="width:17px;height:17px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect class="svg-tint" x="3" y="3" width="18" height="18" rx="2.5" />
+                          <circle cx="8.5" cy="8.5" r="1.5" />
+                          <path d="m21 15-5-5L5 21" />
+                        </svg>
+                        <span>อัปโหลดรูป</span>
+                      </button>
+                      <input type="file" id="cf-photo-after-camera" accept="image/*" capture="environment" hidden />
+                      <input type="file" id="cf-photo-after" accept="image/*" hidden />
+                    </div>
+                    <div class="photo-preview" id="preview-photo-after"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card form-section">
+              <div class="card-header">
+                <h3>3. แผนการดำเนินการและการติดตามผล</h3>
+              </div>
+              <div class="card-body">
+                <div class="form-grid form-grid-3">
+                  <div class="field">
+                    <label for="cf-owner">ผู้รับผิดชอบ (PIC)</label>
+                    <input type="text" id="cf-owner" placeholder="เช่น ซ่อมบำรุง, เครื่องมือวัด" />
+                  </div>
+                  <div class="field">
+                    <label for="cf-due">กำหนดแล้วเสร็จ</label>
+                    <input type="date" id="cf-due" />
+                  </div>
+                  <div class="field">
+                    <label for="cf-status">สถานะปัจจุบัน</label>
+                    <select id="cf-status">
+                      <option value="open">🔵 เปิดเรื่อง (Open)</option>
+                      <option value="in_progress">🟡 กำลังดำเนินการ</option>
+                      <option value="verify">🟣 รอตรวจสอบ (Verify)</option>
+                      <option value="closed">🟢 ปิดงานสำเร็จ</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="cf-result">ผลการแก้ไข / ผลลัพธ์จริง</label>
+                  <textarea id="cf-result" rows="2" placeholder="ระบุสิ่งที่ดำเนินการไปแล้ว หรือผลลัพธ์หลังปรับปรุง"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-submit-bar">
+              <div class="submit-hint text-muted">ออกรหัสอัตโนมัติ (CN-xxxx / KZ-xxxx)</div>
+              <div class="submit-actions">
+                <button type="button" class="btn btn-outline" data-nav-go="concern-tracker">ยกเลิก</button>
+                <button type="submit" class="btn btn-teal btn-lg btn-full-mobile" id="cf-btn-submit">💾 บันทึก Concern / Kaizen</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- VIEW 4: CONCERN & KAIZEN TRACKER -->
+        <section class="view" id="view-concern-tracker" aria-label="ติดตาม Concern และ Kaizen">
+          <div class="filter-bar card">
+            <div class="filter-grid filter-grid-tracker">
+              <div class="field field-search-span">
+                <input type="search" id="ct-search" placeholder="🔍 ค้นหารหัส, เครื่องจักร, หัวข้อ, ผู้รับผิดชอบ..." />
+              </div>
+              <div class="field">
+                <select id="ct-filter-type">
+                  <option value="">ทุกประเภท</option>
+                  <option value="concern">⚠️ Concern List</option>
+                  <option value="kaizen">💡 Kaizen</option>
+                </select>
+              </div>
+              <div class="field">
+                <select id="ct-filter-status">
+                  <option value="">ทุกสถานะ</option>
+                  <option value="open">🔵 เปิดเรื่อง</option>
+                  <option value="in_progress">🟡 กำลังทำ</option>
+                  <option value="verify">🟣 รอตรวจสอบ</option>
+                  <option value="closed">🟢 ปิดงานแล้ว</option>
+                </select>
+              </div>
+              <div class="field">
+                <select id="ct-filter-priority">
+                  <option value="">ทุกความสำคัญ</option>
+                  <option value="high">🔴 สูง (High)</option>
+                  <option value="medium">🟡 ปานกลาง</option>
+                  <option value="low">🟢 ต่ำ</option>
+                </select>
+              </div>
+              <div class="action-group filter-actions-row">
+                <div class="view-toggle" role="group" aria-label="รูปแบบการแสดงผล">
+                  <button type="button" class="toggle-btn active" id="ct-view-list">รายการ</button>
+                  <button type="button" class="toggle-btn" id="ct-view-board">บอร์ด</button>
+                </div>
+                <button type="button" class="btn btn-outline btn-xs" data-action-export="concerns">📥 Excel</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="concern-tracker-content"></div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Floating Glass Bottom Navigation (Mobile) -->
+    <nav class="mobile-nav" aria-label="เมนูมือถือ">
+      <button class="mobile-nav-item active" data-view="shift-logbook" type="button">
+        <span class="mnav-icon">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect class="svg-tint" x="5" y="4" width="14" height="17" rx="2.5" />
+            <path d="M9 4.5h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v.5a1 1 0 0 0 1 1Z" />
+            <path d="M9 10h6M9 14h6M9 18h4" />
+          </svg>
+        </span>
+        <small>บันทึกกะ</small>
+      </button>
+      <button class="mobile-nav-item" data-view="work-orders" type="button">
+        <span class="mnav-icon">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path class="svg-tint" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z" />
+          </svg>
+          <i class="mnav-dot hidden" id="mobile-badge-wo"></i>
+        </span>
+        <small>ใบแจ้งซ่อม</small>
+      </button>
+      <button class="mobile-nav-item" data-view="dashboard" type="button">
+        <span class="mnav-icon">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect class="svg-tint" x="3.5" y="12.5" width="4" height="7.5" rx="1.2" />
+            <rect class="svg-tint" x="10" y="7.5" width="4" height="12.5" rx="1.2" />
+            <rect class="svg-tint" x="16.5" y="4" width="4" height="16" rx="1.2" />
+          </svg>
+        </span>
+        <small>ภาพรวม</small>
+      </button>
+      <button class="mobile-nav-item" data-view="concern-form" type="button">
+        <span class="mnav-icon">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path class="svg-tint" d="M9 15.5c-1.8-1.1-3-3.1-3-5.3a6 6 0 1 1 12 0c0 2.2-1.2 4.2-3 5.3-.5.3-.8.9-.8 1.5v.5H9.8v-.5c0-.6-.3-1.2-.8-1.5Z" />
+            <path d="M9.8 20h4.4M10.5 22h3" />
+          </svg>
+        </span>
+        <small>แจ้งปัญหา</small>
+      </button>
+      <button class="mobile-nav-item" data-view="concern-tracker" type="button">
+        <span class="mnav-icon">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle class="svg-tint" cx="12" cy="12" r="8.5" />
+            <circle cx="12" cy="12" r="4.5" />
+            <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+          </svg>
+          <i class="mnav-dot hidden" id="mobile-badge-open"></i>
+        </span>
+        <small>ติดตาม</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Detail / Print / Mobile Tools Glass Modal -->
+  <div class="modal-backdrop hidden" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-title">รายละเอียด</h3>
+          <p id="modal-subtitle" class="card-sub"></p>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="btn btn-outline btn-xs" id="modal-btn-print">🖨️ พิมพ์</button>
+          <button type="button" class="modal-close" id="modal-btn-close" aria-label="ปิด">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Printable Document Area -->
+  <div id="print-area" class="print-only"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/machines.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
