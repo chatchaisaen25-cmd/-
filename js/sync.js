@@ -11,6 +11,7 @@
   const CloudSync = {
     status: 'offline', // 'offline' | 'syncing' | 'synced' | 'error'
     lastSyncedAt: null,
+    lastError: '',
     onStatusChange: null,
 
     getGasUrl() {
@@ -49,7 +50,14 @@
 
     setStatus(status, detail = '') {
       this.status = status;
-      if (status === 'synced') this.lastSyncedAt = new Date();
+      if (status === 'synced') {
+        this.lastSyncedAt = new Date();
+        this.lastError = '';
+      } else if (status === 'error') {
+        this.lastError = detail || 'ไม่สามารถเชื่อมต่อ Google Sheet ได้';
+      } else if (status === 'offline') {
+        this.lastError = '';
+      }
       if (typeof this.onStatusChange === 'function') {
         this.onStatusChange(status, detail);
       }
@@ -64,7 +72,13 @@
       this.setStatus('syncing', 'กำลังดึงข้อมูลจาก Google Sheet...');
       try {
         const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-        const json = await res.json();
+        const text = await res.text();
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch {
+          throw new Error('สิทธิ์ Deploy ยังไม่ใช่ "ทุกคน (Anyone)" หรือลิงก์ไม่ใช่ Web App JSON');
+        }
         if (!json || !json.ok) {
           throw new Error((json && json.error) || 'ไม่สามารถอ่านข้อมูลจาก Google Sheet ได้');
         }
@@ -72,7 +86,10 @@
         return json;
       } catch (err) {
         console.warn('CloudSync pullAll error:', err);
-        this.setStatus('error', err.message || 'เชื่อมต่อ Google Sheet ไม่สำเร็จ');
+        const msg = err && err.message === 'Failed to fetch'
+          ? 'เชื่อมต่อถูกบล็อก (CORS) — ตรวจสอบใน Apps Script ว่าตั้ง "ผู้ที่มีสิทธิ์เข้าถึง = ทุกคน (Anyone)" แล้ว'
+          : (err.message || 'เชื่อมต่อ Google Sheet ไม่สำเร็จ');
+        this.setStatus('error', msg);
         return null;
       }
     },

@@ -137,8 +137,8 @@
         <div class="topbar-right">
           <button type="button" class="pill pill-slate" id="cloud-status-pill" title="สถานะการเชื่อมต่อ Google Sheet" style="cursor:pointer;">⚪ ออฟไลน์</button>
           <div class="live-clock" id="live-clock" aria-live="polite"></div>
-          <button class="btn btn-primary btn-sm" id="quick-add-log" type="button">+ บันทึกกะ</button>
-          <button class="btn btn-teal btn-sm" id="quick-new-concern" type="button">+ Kaizen</button>
+          <button class="btn btn-primary btn-sm desktop-only" id="quick-add-log" type="button">+ บันทึกกะ</button>
+          <button class="btn btn-teal btn-sm desktop-only" id="quick-new-concern" type="button">+ Kaizen</button>
           <button class="btn btn-outline btn-icon-only mobile-only" id="btn-open-tools" type="button" aria-label="เครื่องมือส่งออกและสำรองข้อมูล" title="ส่งออก / สำรองข้อมูล">
             <svg class="nav-svg" style="width:19px;height:19px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle class="svg-tint" cx="12" cy="12" r="3" />
@@ -232,7 +232,7 @@
                 </div>
               </div>
 
-              <!-- Row 2: Time + To Time + Total (3 cols even on mobile!) -->
+              <!-- Row 2: Time + To Time + Total -->
               <div class="entry-grid-time">
                 <div class="field">
                   <label for="le-time">เวลา <span class="req">*</span></label>
@@ -242,9 +242,9 @@
                   <label for="le-to-time">ถึงเวลา <span class="req hidden" id="le-to-time-req">*</span></label>
                   <input type="time" id="le-to-time" />
                 </div>
-                <div class="field">
+                <div class="field field-total">
                   <label for="le-total">เวลารวม</label>
-                  <input type="text" id="le-total" readonly placeholder="อัตโนมัติ" class="input-computed" />
+                  <input type="text" id="le-total" readonly placeholder="คำนวณอัตโนมัติ" class="input-computed" />
                 </div>
               </div>
 
@@ -455,7 +455,7 @@
                   <label for="wo-time">เวลาที่พบ <span class="req">*</span></label>
                   <input type="time" id="wo-time" required />
                 </div>
-                <div class="field">
+                <div class="field field-total">
                   <label for="wo-requester">ผู้แจ้งซ่อม <span class="req">*</span></label>
                   <select id="wo-requester" required>
                     <option value="">-- เลือกผู้แจ้ง --</option>
@@ -1043,6 +1043,28 @@
       <div class="modal-body" id="modal-body"></div>
       <div class="modal-footer" id="modal-footer"></div>
     </div>
+  </div>
+
+  <!-- Full-Screen Image Lightbox & Zoom Viewer -->
+  <div class="lightbox-backdrop hidden" id="image-lightbox" role="dialog" aria-modal="true" aria-label="ดูรูปภาพขยาย">
+    <div class="lightbox-topbar">
+      <span class="lightbox-caption" id="lb-caption">รูปภาพ</span>
+      <div class="lightbox-controls">
+        <button type="button" class="lb-btn" id="lb-zoom-out" title="ย่อ">➖</button>
+        <button type="button" class="lb-btn" id="lb-zoom-reset" title="ขนาดปกติ">100%</button>
+        <button type="button" class="lb-btn" id="lb-zoom-in" title="ขยาย">➕</button>
+        <a class="lb-btn" id="lb-open-tab" href="#" target="_blank" rel="noopener" title="เปิดภาพเต็มในแท็บใหม่">↗</a>
+        <button type="button" class="lb-btn lb-btn-close" id="lb-close" aria-label="ปิด">✕</button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lb-stage">
+      <button type="button" class="lb-nav lb-prev hidden" id="lb-prev" aria-label="รูปก่อนหน้า">‹</button>
+      <div class="lightbox-canvas" id="lb-canvas">
+        <img id="lb-img" src="" alt="ภาพขยาย" />
+      </div>
+      <button type="button" class="lb-nav lb-next hidden" id="lb-next" aria-label="รูปถัดไป">›</button>
+    </div>
+    <div class="lightbox-hint">แตะ 2 ครั้งที่ภาพ หรือกด ➕ / ➖ หรือถ่างนิ้วเพื่อซูมขยาย</div>
   </div>
 
   <!-- Toast Container -->

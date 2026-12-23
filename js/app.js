@@ -229,7 +229,7 @@
     }
     grid.innerHTML = state.logPhotos.map((src, idx) => `
       <div class="photo-thumb-item">
-        <img src="${src}" alt="รูปแนบ ${idx + 1}" />
+        <img src="${src}" alt="รูปแนบ ${idx + 1}" data-zoom-group="log-form" data-zoom-idx="${idx}" title="แตะเพื่อซูมขยาย" />
         <button type="button" class="photo-thumb-del" data-remove-log-photo="${idx}" aria-label="ลบรูปที่ ${idx + 1}">✕</button>
       </div>
     `).join('');
@@ -491,7 +491,7 @@
               <div class="mlog-detail" data-open-log="${esc(l.id)}">${esc(l.detail)}</div>
               ${(l.photos && l.photos.length) ? `
                 <div class="card-photo-strip">
-                  ${l.photos.map((src, idx) => `<img class="card-photo-thumb" src="${src}" alt="รูปแนบ ${idx + 1}" data-open-log="${esc(l.id)}" />`).join('')}
+                  ${l.photos.map((src, idx) => `<img class="card-photo-thumb" src="${src}" alt="รูปแนบ ${idx + 1}" data-zoom-log="${esc(l.id)}" data-zoom-idx="${idx}" title="แตะเพื่อซูมขยาย" />`).join('')}
                 </div>` : ''}
               <div class="mlog-meta">
                 <span class="type-tag ${typeCls}">${esc(l.type)}</span>
@@ -566,7 +566,7 @@
     }
     container.innerHTML = state.woPhotos.map((src, idx) => `
       <div class="photo-thumb-item">
-        <img src="${src}" alt="ภาพใบแจ้งซ่อม ${idx + 1}" />
+        <img src="${src}" alt="ภาพใบแจ้งซ่อม ${idx + 1}" data-zoom-group="wo-form" data-zoom-idx="${idx}" title="แตะเพื่อซูมขยาย" />
         <button type="button" class="photo-thumb-del" data-remove-wo-photo="${idx}" aria-label="ลบรูปที่ ${idx + 1}">✕</button>
       </div>
     `).join('');
@@ -806,7 +806,7 @@
           <div class="mconcern-title" style="cursor:pointer;margin-top:2px;" data-open-wo="${esc(w.id)}">${esc(w.symptom)}</div>
           ${(() => {
             const imgs = Array.isArray(w.photos) && w.photos.length ? w.photos : (w.photo ? [w.photo] : []);
-            return imgs.length ? `<div class="card-photo-strip">${imgs.map((src, i) => `<img class="card-photo-thumb" src="${src}" alt="รูปซ่อม ${i + 1}" data-open-wo="${esc(w.id)}" />`).join('')}</div>` : '';
+            return imgs.length ? `<div class="card-photo-strip">${imgs.map((src, i) => `<img class="card-photo-thumb" src="${src}" alt="รูปซ่อม ${i + 1}" data-zoom-wo="${esc(w.id)}" data-zoom-idx="${i}" title="แตะเพื่อซูมขยาย" />`).join('')}</div>` : '';
           })()}
           <div class="mlog-meta" style="margin-top:6px;">
             <span class="pill pill-blue">${esc(w.maintenanceTeam)}</span>
@@ -880,7 +880,7 @@
 
       ${(() => {
         const imgs = Array.isArray(w.photos) && w.photos.length ? w.photos : (w.photo ? [w.photo] : []);
-        return imgs.length ? `<div class="detail-photos">${imgs.map((src, idx) => `<div class="detail-photo-card"><div class="detail-box-label">รูปภาพที่ ${idx + 1}</div><img src="${src}" alt="Work Order Photo ${idx + 1}" /></div>`).join('')}</div>` : '';
+        return imgs.length ? `<div class="detail-photos">${imgs.map((src, idx) => `<div class="detail-photo-card"><div class="detail-box-label">รูปภาพที่ ${idx + 1}</div><img src="${src}" alt="Work Order Photo ${idx + 1}" data-zoom-wo="${esc(w.id)}" data-zoom-idx="${idx}" title="แตะเพื่อซูมขยาย" /><span class="photo-zoom-hint">🔍 แตะที่ภาพเพื่อซูมขยาย</span></div>`).join('')}</div>` : '';
       })()}
     `;
 
@@ -1076,8 +1076,9 @@
       return;
     }
     container.innerHTML = `
-      <img src="${data}" alt="ภาพประกอบ ${which}" />
+      <img src="${data}" alt="ภาพประกอบ ${which}" data-zoom-cf-form="${which}" title="แตะเพื่อซูมขยาย" />
       <div class="photo-preview-actions">
+        <button type="button" class="btn btn-outline btn-xs" data-zoom-cf-form="${which}">🔍 ซูมดูภาพ</button>
         <button type="button" class="btn btn-danger-outline btn-xs" data-clear-photo="${which}">ลบรูปภาพ</button>
       </div>
     `;
@@ -1306,8 +1307,8 @@
             <div class="mconcern-title" data-open-concern="${esc(c.id)}">${esc(c.title)}</div>
             ${(c.photoBefore || c.photoAfter) ? `
               <div class="card-photo-strip">
-                ${c.photoBefore ? `<img class="card-photo-thumb" src="${c.photoBefore}" alt="Before" data-open-concern="${esc(c.id)}" />` : ''}
-                ${c.photoAfter ? `<img class="card-photo-thumb" src="${c.photoAfter}" alt="After" data-open-concern="${esc(c.id)}" />` : ''}
+                ${c.photoBefore ? `<img class="card-photo-thumb" src="${c.photoBefore}" alt="Before" data-zoom-concern="${esc(c.id)}" data-zoom-idx="0" title="แตะเพื่อซูมขยาย" />` : ''}
+                ${c.photoAfter ? `<img class="card-photo-thumb" src="${c.photoAfter}" alt="After" data-zoom-concern="${esc(c.id)}" data-zoom-idx="${c.photoBefore ? 1 : 0}" title="แตะเพื่อซูมขยาย" />` : ''}
               </div>` : ''}
             <div class="text-muted" style="margin-bottom:8px;">
               🏢 ${esc(c.department)} • ผู้แจ้ง: ${esc(c.reporter)} • ${esc(Utils.formatDateRefineTH(c.date))}
@@ -1490,7 +1491,7 @@
       </div>
       ${(l.photos && l.photos.length) ? `
         <div class="detail-photos">
-          ${l.photos.map((src, idx) => `<div class="detail-photo-card"><div class="detail-box-label">รูปภาพที่ ${idx + 1}</div><img src="${src}" alt="รูปแนบ ${idx + 1}" /></div>`).join('')}
+          ${l.photos.map((src, idx) => `<div class="detail-photo-card"><div class="detail-box-label">รูปภาพที่ ${idx + 1}</div><img src="${src}" alt="รูปแนบ ${idx + 1}" data-zoom-log="${esc(l.id)}" data-zoom-idx="${idx}" title="แตะเพื่อซูมขยาย" /><span class="photo-zoom-hint">🔍 แตะที่ภาพเพื่อซูมขยาย</span></div>`).join('')}
         </div>` : ''}
     `;
 
@@ -1528,8 +1529,8 @@
     const photosHTML = (c.photoBefore || c.photoAfter)
       ? `
         <div class="detail-photos">
-          ${c.photoBefore ? `<div class="detail-photo-card"><div class="detail-box-label">รูปภาพก่อนปรับปรุง (Before)</div><img src="${c.photoBefore}" alt="Before" /></div>` : ''}
-          ${c.photoAfter ? `<div class="detail-photo-card"><div class="detail-box-label">รูปภาพหลังปรับปรุง (After)</div><img src="${c.photoAfter}" alt="After" /></div>` : ''}
+          ${c.photoBefore ? `<div class="detail-photo-card"><div class="detail-box-label">รูปภาพก่อนปรับปรุง (Before)</div><img src="${c.photoBefore}" alt="Before" data-zoom-concern="${esc(c.id)}" data-zoom-idx="0" title="แตะเพื่อซูมขยาย" /><span class="photo-zoom-hint">🔍 แตะที่ภาพเพื่อซูมขยาย</span></div>` : ''}
+          ${c.photoAfter ? `<div class="detail-photo-card"><div class="detail-box-label">รูปภาพหลังปรับปรุง (After)</div><img src="${c.photoAfter}" alt="After" data-zoom-concern="${esc(c.id)}" data-zoom-idx="${c.photoBefore ? 1 : 0}" title="แตะเพื่อซูมขยาย" /><span class="photo-zoom-hint">🔍 แตะที่ภาพเพื่อซูมขยาย</span></div>` : ''}
         </div>`
       : '';
 
@@ -1737,6 +1738,126 @@
 
     renderResults();
     setTimeout(() => searchInput.focus(), 60);
+  }
+
+  /* ========================================================================
+     FULL-SCREEN IMAGE LIGHTBOX & ZOOM VIEWER (ALL FORMS / CARDS / MODALS)
+     ======================================================================== */
+  const lightbox = {
+    items: [], // [{ src, label }]
+    index: 0,
+    scale: 1
+  };
+
+  function applyLightboxZoom(nextScale) {
+    lightbox.scale = Math.max(1, Math.min(4, Math.round(nextScale * 100) / 100));
+    const img = document.getElementById('lb-img');
+    const resetBtn = document.getElementById('lb-zoom-reset');
+    if (img) {
+      img.style.transform = `scale(${lightbox.scale})`;
+      img.classList.toggle('is-zoomed', lightbox.scale > 1);
+    }
+    if (resetBtn) resetBtn.textContent = `${Math.round(lightbox.scale * 100)}%`;
+  }
+
+  function renderLightboxSlide() {
+    const item = lightbox.items[lightbox.index];
+    if (!item) return;
+    const img = document.getElementById('lb-img');
+    const caption = document.getElementById('lb-caption');
+    const openTab = document.getElementById('lb-open-tab');
+    const prevBtn = document.getElementById('lb-prev');
+    const nextBtn = document.getElementById('lb-next');
+    const stage = document.getElementById('lb-stage');
+
+    img.src = item.src;
+    caption.textContent = lightbox.items.length > 1
+      ? `${item.label} (${lightbox.index + 1}/${lightbox.items.length})`
+      : item.label;
+    openTab.href = item.src;
+    prevBtn.classList.toggle('hidden', lightbox.items.length <= 1);
+    nextBtn.classList.toggle('hidden', lightbox.items.length <= 1);
+    applyLightboxZoom(1);
+    if (stage) { stage.scrollTop = 0; stage.scrollLeft = 0; }
+  }
+
+  function openLightbox(items, startIndex = 0) {
+    if (!items || !items.length) return;
+    lightbox.items = items;
+    lightbox.index = Math.max(0, Math.min(startIndex, items.length - 1));
+    renderLightboxSlide();
+    document.getElementById('image-lightbox').classList.remove('hidden');
+  }
+
+  function closeLightbox() {
+    document.getElementById('image-lightbox').classList.add('hidden');
+  }
+
+  function bindLightboxEvents() {
+    const lb = document.getElementById('image-lightbox');
+    if (!lb) return;
+    const img = document.getElementById('lb-img');
+    const stage = document.getElementById('lb-stage');
+
+    document.getElementById('lb-close').addEventListener('click', closeLightbox);
+    document.getElementById('lb-zoom-in').addEventListener('click', () => applyLightboxZoom(lightbox.scale + 0.5));
+    document.getElementById('lb-zoom-out').addEventListener('click', () => applyLightboxZoom(lightbox.scale - 0.5));
+    document.getElementById('lb-zoom-reset').addEventListener('click', () => applyLightboxZoom(1));
+    document.getElementById('lb-prev').addEventListener('click', () => {
+      lightbox.index = (lightbox.index - 1 + lightbox.items.length) % lightbox.items.length;
+      renderLightboxSlide();
+    });
+    document.getElementById('lb-next').addEventListener('click', () => {
+      lightbox.index = (lightbox.index + 1) % lightbox.items.length;
+      renderLightboxSlide();
+    });
+
+    // Click backdrop (outside image) to close
+    stage.addEventListener('click', (e) => {
+      if (e.target === stage || e.target.id === 'lb-canvas') closeLightbox();
+    });
+
+    // Double-click / double-tap image to toggle 100% <-> 220%
+    let lastTap = 0;
+    img.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - lastTap < 320) {
+        applyLightboxZoom(lightbox.scale > 1.1 ? 1 : 2.2);
+      }
+      lastTap = now;
+    });
+
+    // Mouse wheel zoom (desktop)
+    stage.addEventListener('wheel', (e) => {
+      if (lb.classList.contains('hidden')) return;
+      e.preventDefault();
+      applyLightboxZoom(lightbox.scale + (e.deltaY < 0 ? 0.25 : -0.25));
+    }, { passive: false });
+
+    // Pinch-to-zoom (iPhone / Android touch)
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+    stage.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        pinchStartDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        pinchStartScale = lightbox.scale;
+      }
+    }, { passive: true });
+    stage.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        e.preventDefault();
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        applyLightboxZoom(pinchStartScale * (dist / pinchStartDist));
+      }
+    }, { passive: false });
+    stage.addEventListener('touchend', () => { pinchStartDist = 0; });
   }
 
   /* ========================================================================
@@ -2008,13 +2129,72 @@
       if (typeof state.currentModalPrintFn === 'function') state.currentModalPrintFn();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Escape') {
+        const lb = document.getElementById('image-lightbox');
+        if (lb && !lb.classList.contains('hidden')) { closeLightbox(); return; }
+        closeModal();
+      }
     });
 
     // Delegated click handlers
     document.addEventListener('click', (e) => {
-      const target = e.target.closest('[data-nav-go], [data-log-page], [data-open-machine-picker], [data-ac-pick], [data-remove-log-photo], [data-remove-wo-photo], [data-open-log], [data-edit-log], [data-delete-log], [data-create-wo], [data-open-wo], [data-edit-wo], [data-delete-wo], [data-print-wo], [data-complete-wo-modal], [data-escalate-log], [data-open-concern], [data-edit-concern], [data-delete-concern], [data-print-concern], [data-close-concern-modal], [data-clear-photo], [data-action-export], [data-mobile-tool], #modal-close-bottom');
+      const target = e.target.closest('[data-nav-go], [data-log-page], [data-zoom-group], [data-zoom-log], [data-zoom-wo], [data-zoom-concern], [data-zoom-cf-form], [data-open-machine-picker], [data-ac-pick], [data-remove-log-photo], [data-remove-wo-photo], [data-open-log], [data-edit-log], [data-delete-log], [data-create-wo], [data-open-wo], [data-edit-wo], [data-delete-wo], [data-print-wo], [data-complete-wo-modal], [data-escalate-log], [data-open-concern], [data-edit-concern], [data-delete-concern], [data-print-concern], [data-close-concern-modal], [data-clear-photo], [data-action-export], [data-mobile-tool], #modal-close-bottom');
       if (!target) return;
+
+      if (target.dataset.zoomGroup) {
+        e.stopPropagation();
+        const idx = parseInt(target.dataset.zoomIdx, 10) || 0;
+        const arr = target.dataset.zoomGroup === 'wo-form' ? state.woPhotos : state.logPhotos;
+        openLightbox(arr.map((src, i) => ({ src, label: `รูปที่ ${i + 1}` })), idx);
+        return;
+      }
+
+      if (target.dataset.zoomCfForm) {
+        e.stopPropagation();
+        const which = target.dataset.zoomCfForm;
+        const items = [];
+        if (state.photoBeforeData) items.push({ src: state.photoBeforeData, label: 'รูปก่อนปรับปรุง (Before)' });
+        if (state.photoAfterData) items.push({ src: state.photoAfterData, label: 'รูปหลังปรับปรุง (After)' });
+        const startIdx = which === 'after' && state.photoBeforeData ? 1 : 0;
+        openLightbox(items, startIdx);
+        return;
+      }
+
+      if (target.dataset.zoomLog) {
+        e.stopPropagation();
+        const l = Store.getLogById(target.dataset.zoomLog);
+        if (l && l.photos && l.photos.length) {
+          const idx = parseInt(target.dataset.zoomIdx, 10) || 0;
+          openLightbox(l.photos.map((src, i) => ({ src, label: `${l.code} • รูปที่ ${i + 1}` })), idx);
+        }
+        return;
+      }
+
+      if (target.dataset.zoomWo) {
+        e.stopPropagation();
+        const w = Store.getWorkOrderById(target.dataset.zoomWo);
+        if (w) {
+          const imgs = Array.isArray(w.photos) && w.photos.length ? w.photos : (w.photo ? [w.photo] : []);
+          if (imgs.length) {
+            const idx = parseInt(target.dataset.zoomIdx, 10) || 0;
+            openLightbox(imgs.map((src, i) => ({ src, label: `${w.code} • รูปที่ ${i + 1}` })), idx);
+          }
+        }
+        return;
+      }
+
+      if (target.dataset.zoomConcern) {
+        e.stopPropagation();
+        const c = Store.getConcernById(target.dataset.zoomConcern);
+        if (c) {
+          const items = [];
+          if (c.photoBefore) items.push({ src: c.photoBefore, label: `${c.code} • ก่อนปรับปรุง (Before)` });
+          if (c.photoAfter) items.push({ src: c.photoAfter, label: `${c.code} • หลังปรับปรุง (After)` });
+          const idx = parseInt(target.dataset.zoomIdx, 10) || 0;
+          openLightbox(items, idx);
+        }
+        return;
+      }
 
       if (target.dataset.openMachinePicker) {
         openMachinePicker(target.dataset.openMachinePicker);
@@ -2293,13 +2473,20 @@
     if (!CloudSync) return;
     const gasUrl = CloudSync.getGasUrl();
     const sheetUrl = CloudSync.getSheetUrl();
+    const errBanner = CloudSync.lastError
+      ? `<div class="stop-alert-box" style="border-color:rgba(220,38,38,0.45);background:rgba(254,226,226,0.8);color:#991b1b;">
+           <span><strong>สาเหตุที่ซิงค์ไม่สำเร็จ:</strong> ${esc(CloudSync.lastError)}</span>
+         </div>`
+      : '';
     const bodyHTML = `
+      ${errBanner}
       <div class="detail-box" style="margin-bottom:12px;">
         <div class="detail-box-label">ทางลัดเข้าถึง Google Sheet &amp; Apps Script</div>
         <div class="action-group" style="margin-top:6px;">
           <a href="${esc(sheetUrl || 'https://sheets.new')}" target="_blank" rel="noopener" class="btn btn-outline btn-xs" style="text-decoration:none;">📊 ${sheetUrl ? 'เปิด Google Sheet ของแผนก' : 'สร้าง Google Sheet ใหม่ (sheets.new)'}</a>
           <a href="https://docs.google.com/spreadsheets" target="_blank" rel="noopener" class="btn btn-outline btn-xs" style="text-decoration:none;">📂 รายการ Sheets ทั้งหมด</a>
           <a href="https://script.google.com" target="_blank" rel="noopener" class="btn btn-outline btn-xs" style="text-decoration:none;">⚙️ เปิด Apps Script</a>
+          ${gasUrl ? `<a href="${esc(gasUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-xs" style="text-decoration:none;">🔍 ทดสอบลิงก์ Web App</a>` : ''}
         </div>
       </div>
       <div class="field" style="margin-bottom:10px;">
@@ -2360,6 +2547,7 @@
     Store.init();
     startClock();
     bindEvents();
+    bindLightboxEvents();
     bindMachineAutocomplete('le-machine');
     bindMachineAutocomplete('wo-machine-no');
     bindMachineAutocomplete('cf-machine');
