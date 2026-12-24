@@ -173,239 +173,297 @@
      ======================================================================== */
   const STOP_MELT_TYPE = 'หยุดละลายน้ำตาล/หยุดโหลดน้ำตาล';
 
-  /* ---------- Pop-up iOS-Style 3D Cylindrical 24-Hour Scroll-Wheel Time Picker ---------- */
+  /* ---------- Inline Expandable 3D iOS Alarm Cylindrical Drum Time Picker (No Popup) ---------- */
   const Time24 = {
-    ITEM_H: 44,
     fields: {},
-    modalBound: false,
+    trays: {},
     activeId: null,
-    selH: 0,
-    selM: 0,
-    itemsH: [],
-    itemsM: [],
+    activeTrayId: null,
 
-    buildLoopItems(count) {
-      let html = '';
-      for (let copy = 0; copy < 3; copy++) {
-        for (let i = 0; i < count; i++) {
-          const v = String(i).padStart(2, '0');
-          html += `<div class="tw-item" data-idx="${copy * count + i}" data-val="${i}" role="option">${v}</div>`;
-        }
-      }
-      return html;
-    },
+    createDrum(col, count, onChange) {
+      const RADIUS = 98;
+      const STEP_RAD = (21.5 * Math.PI) / 180;
+      const PX_PER_ITEM = 34;
+      const SLOTS = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
 
-    apply3D(col, items, count) {
-      const floatIdx = col.scrollTop / this.ITEM_H;
-      const centerIdx = Math.round(floatIdx);
-      const start = Math.max(0, centerIdx - 4);
-      const end = Math.min(items.length - 1, centerIdx + 4);
-      for (let i = start; i <= end; i++) {
-        const dist = i - floatIdx;
-        const absD = Math.abs(dist);
-        const rot = Math.max(-68, Math.min(68, -dist * 24));
-        const sc = Math.max(0.75, 1 - absD * 0.08);
-        const op = Math.max(0.16, 1 - absD * 0.28);
-        const el = items[i];
-        el.style.transform = `rotateX(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
-        el.style.opacity = op.toFixed(2);
-        el.classList.toggle('active', absD < 0.48);
-      }
-      return ((centerIdx % count) + count) % count;
-    },
+      col.innerHTML = SLOTS.map((s) => `<div class="tw-slot" data-slot="${s}"></div>`).join('');
+      const slotEls = Array.from(col.children);
 
-    ensureModal() {
-      if (this.modalBound) return;
-      const modal = document.getElementById('time24-picker-modal');
-      const colH = document.getElementById('tw-col-h');
-      const colM = document.getElementById('tw-col-m');
-      if (!modal || !colH || !colM) return;
+      const drum = {
+        pos: 0,
+        animId: 0,
+        dragging: false,
 
-      colH.innerHTML = this.buildLoopItems(24);
-      colM.innerHTML = this.buildLoopItems(60);
-      this.itemsH = Array.from(colH.children);
-      this.itemsM = Array.from(colM.children);
+        mod(n) {
+          return ((n % count) + count) % count;
+        },
 
-      const bindCol = (col, items, count, onChange) => {
-        let raf = 0;
-        let settleTimer = 0;
-
-        const recenter = (val) => {
-          const curIdx = Math.round(col.scrollTop / Time24.ITEM_H);
-          if (curIdx < count || curIdx >= count * 2) {
-            col.style.scrollSnapType = 'none';
-            col.scrollTop = (count + val) * Time24.ITEM_H;
-            Time24.apply3D(col, items, count);
-            requestAnimationFrame(() => { col.style.scrollSnapType = 'y mandatory'; });
+        render(silent = false) {
+          const base = Math.round(this.pos);
+          const frac = this.pos - base;
+          for (let i = 0; i < SLOTS.length; i++) {
+            const k = SLOTS[i];
+            const el = slotEls[i];
+            const d = k - frac;
+            const rad = d * STEP_RAD;
+            const y = RADIUS * Math.sin(rad);
+            const cosA = Math.max(0, Math.cos(rad));
+            const sy = Math.max(0.18, cosA);
+            const sx = 0.86 + 0.14 * cosA;
+            const op = Math.abs(d) < 0.45 ? 1 : Math.max(0.05, Math.pow(cosA, 1.45) * 0.72);
+            const val = this.mod(base + k);
+            el.textContent = String(val).padStart(2, '0');
+            el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scaleY(${sy.toFixed(3)}) scaleX(${sx.toFixed(3)})`;
+            el.style.opacity = op.toFixed(2);
+            el.classList.toggle('active', Math.abs(d) < 0.48);
           }
-        };
+          if (!silent) onChange(this.mod(base));
+        },
 
-        col.addEventListener('scroll', () => {
-          if (raf) cancelAnimationFrame(raf);
-          raf = requestAnimationFrame(() => {
-            const floatIdx = col.scrollTop / Time24.ITEM_H;
-            if (floatIdx < 4 || floatIdx > count * 3 - 5) {
-              const vNow = ((Math.round(floatIdx) % count) + count) % count;
-              col.style.scrollSnapType = 'none';
-              col.scrollTop = (count + vNow) * Time24.ITEM_H;
-              requestAnimationFrame(() => { col.style.scrollSnapType = 'y mandatory'; });
+        stopAnim() {
+          if (this.animId) {
+            cancelAnimationFrame(this.animId);
+            this.animId = 0;
+          }
+        },
+
+        setImmediate(val) {
+          this.stopAnim();
+          this.pos = this.mod(val);
+          this.render(true);
+        },
+
+        animateTo(targetPos, duration = 220) {
+          this.stopAnim();
+          const startPos = this.pos;
+          const delta = targetPos - startPos;
+          if (Math.abs(delta) < 0.001) {
+            this.pos = this.mod(Math.round(targetPos));
+            this.render(false);
+            return;
+          }
+          const startTime = performance.now();
+          const tick = (now) => {
+            const t = Math.min(1, (now - startTime) / duration);
+            const ease = 1 - Math.pow(1 - t, 3);
+            this.pos = startPos + delta * ease;
+            this.render(false);
+            if (t < 1) {
+              this.animId = requestAnimationFrame(tick);
+            } else {
+              this.pos = this.mod(Math.round(targetPos));
+              this.animId = 0;
+              this.render(false);
             }
-            const val = Time24.apply3D(col, items, count);
-            onChange(val);
-          });
-          clearTimeout(settleTimer);
-          settleTimer = setTimeout(() => recenter(count === 24 ? this.selH : this.selM), 120);
-        }, { passive: true });
+          };
+          this.animId = requestAnimationFrame(tick);
+        },
 
-        col.addEventListener('wheel', (e) => {
-          e.preventDefault();
-          const step = e.deltaY > 0 ? 1 : -1;
-          const cur = Math.round(col.scrollTop / Time24.ITEM_H);
-          col.scrollTo({ top: (cur + step) * Time24.ITEM_H, behavior: 'smooth' });
-        }, { passive: false });
-
-        col.addEventListener('click', (e) => {
-          const item = e.target.closest('.tw-item');
-          if (!item) return;
-          const idx = parseInt(item.dataset.idx, 10);
-          if (!isNaN(idx)) {
-            col.scrollTo({ top: idx * Time24.ITEM_H, behavior: 'smooth' });
-          }
-        });
-
-        let dragging = false;
-        let startY = 0;
-        let startTop = 0;
-        let moved = false;
-        col.addEventListener('mousedown', (e) => {
-          dragging = true;
-          moved = false;
-          startY = e.clientY;
-          startTop = col.scrollTop;
-          col.style.scrollSnapType = 'none';
-        });
-        window.addEventListener('mousemove', (e) => {
-          if (!dragging) return;
-          const dy = e.clientY - startY;
-          if (Math.abs(dy) > 4) moved = true;
-          col.scrollTop = startTop - dy;
-        });
-        window.addEventListener('mouseup', () => {
-          if (!dragging) return;
-          dragging = false;
-          col.style.scrollSnapType = 'y mandatory';
-          if (moved) {
-            const idx = Math.round(col.scrollTop / Time24.ITEM_H);
-            col.scrollTo({ top: idx * Time24.ITEM_H, behavior: 'smooth' });
-          }
-        });
+        spinToValue(val) {
+          const cur = this.mod(Math.round(this.pos));
+          let diff = this.mod(val) - cur;
+          if (diff > count / 2) diff -= count;
+          if (diff < -count / 2) diff += count;
+          this.animateTo(Math.round(this.pos) + diff, 240);
+        }
       };
 
-      bindCol(colH, this.itemsH, 24, (h) => { this.selH = h; this.syncWheelUI(); });
-      bindCol(colM, this.itemsM, 60, (m) => { this.selM = m; this.syncWheelUI(); });
+      let startY = 0;
+      let startPos = 0;
+      let lastY = 0;
+      let lastTime = 0;
+      let velocity = 0;
+      let moved = false;
 
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) this.close();
-        const preset = e.target.closest('[data-tw-min]');
-        if (preset) {
-          const m = parseInt(preset.dataset.twMin, 10) || 0;
-          this.selM = m;
-          colM.scrollTo({ top: (60 + m) * Time24.ITEM_H, behavior: 'smooth' });
-          this.syncWheelUI();
+      const onDown = (clientY) => {
+        drum.stopAnim();
+        drum.dragging = true;
+        moved = false;
+        startY = clientY;
+        startPos = drum.pos;
+        lastY = clientY;
+        lastTime = performance.now();
+        velocity = 0;
+      };
+
+      const onMove = (clientY) => {
+        if (!drum.dragging) return;
+        const now = performance.now();
+        const dt = Math.max(1, now - lastTime);
+        velocity = (-(clientY - lastY) / PX_PER_ITEM) / dt;
+        lastY = clientY;
+        lastTime = now;
+        const dyTotal = clientY - startY;
+        if (Math.abs(dyTotal) > 4) moved = true;
+        drum.pos = startPos - dyTotal / PX_PER_ITEM;
+        drum.render(false);
+      };
+
+      const onUp = (targetEl) => {
+        if (!drum.dragging) return;
+        drum.dragging = false;
+        if (!moved) {
+          const slot = targetEl && targetEl.closest ? targetEl.closest('.tw-slot') : null;
+          const offset = slot ? parseInt(slot.dataset.slot, 10) || 0 : 0;
+          drum.animateTo(Math.round(drum.pos) + offset, offset ? 190 : 130);
+          return;
         }
-      });
+        const age = performance.now() - lastTime;
+        const v = age > 90 ? 0 : Math.max(-0.045, Math.min(0.045, velocity));
+        const projected = Math.round(drum.pos + v * 200);
+        const dur = Math.min(460, Math.max(170, 140 + Math.abs(projected - drum.pos) * 24));
+        drum.animateTo(projected, dur);
+      };
 
-      document.getElementById('tw-btn-cancel').addEventListener('click', () => this.close());
-      document.getElementById('tw-btn-now').addEventListener('click', () => {
-        const [nh, nm] = Utils.nowTimeHHMM().split(':').map(Number);
-        this.selH = nh;
-        this.selM = nm;
-        colH.scrollTo({ top: (24 + nh) * Time24.ITEM_H, behavior: 'smooth' });
-        colM.scrollTo({ top: (60 + nm) * Time24.ITEM_H, behavior: 'smooth' });
-        this.syncWheelUI();
-      });
-      document.getElementById('tw-btn-clear').addEventListener('click', () => {
-        if (this.activeId) this.set(this.activeId, '', true);
-        this.close();
-      });
-      document.getElementById('tw-btn-confirm').addEventListener('click', () => {
-        if (this.activeId) {
-          const hh = String(this.selH).padStart(2, '0');
-          const mm = String(this.selM).padStart(2, '0');
+      col.addEventListener('touchstart', (e) => { if (e.touches.length === 1) onDown(e.touches[0].clientY); }, { passive: true });
+      col.addEventListener('touchmove', (e) => { if (drum.dragging && e.touches.length === 1) { e.preventDefault(); onMove(e.touches[0].clientY); } }, { passive: false });
+      col.addEventListener('touchend', (e) => onUp(e.target));
+      col.addEventListener('touchcancel', () => onUp(null));
+      col.addEventListener('mousedown', (e) => { e.preventDefault(); onDown(e.clientY); });
+      window.addEventListener('mousemove', (e) => { if (drum.dragging) onMove(e.clientY); });
+      window.addEventListener('mouseup', (e) => { if (drum.dragging) onUp(e.target); });
+      col.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        drum.animateTo(Math.round(drum.pos) + (e.deltaY > 0 ? 1 : -1), 130);
+      }, { passive: false });
+
+      return drum;
+    },
+
+    ensureTray(trayId) {
+      if (this.trays[trayId]) return this.trays[trayId];
+      const el = document.getElementById(trayId);
+      if (!el) return null;
+
+      el.innerHTML = `
+        <div class="tw-header">
+          <span class="tw-title" data-tw-title>เลือกเวลา</span>
+          <span class="tw-readout" data-tw-readout>00:00 น.</span>
+        </div>
+        <div class="tw-col-heads"><span>ชั่วโมง (00–23)</span><span>นาที (00–59)</span></div>
+        <div class="tw-stage">
+          <div class="tw-highlight" aria-hidden="true"><span class="tw-highlight-colon">:</span></div>
+          <div class="tw-fade tw-fade-top" aria-hidden="true"></div>
+          <div class="tw-fade tw-fade-bottom" aria-hidden="true"></div>
+          <div class="tw-col" data-tw-col-h></div>
+          <div class="tw-col" data-tw-col-m></div>
+        </div>
+        <div class="tw-presets">
+          <button type="button" class="tw-preset-btn" data-tw-min="00">:00</button>
+          <button type="button" class="tw-preset-btn" data-tw-min="15">:15</button>
+          <button type="button" class="tw-preset-btn" data-tw-min="30">:30</button>
+          <button type="button" class="tw-preset-btn" data-tw-min="45">:45</button>
+        </div>
+        <div class="tw-footer">
+          <button type="button" class="btn btn-outline btn-xs" data-tw-now>🕒 ตอนนี้</button>
+          <button type="button" class="btn btn-outline btn-xs hidden" data-tw-clear>ล้าง</button>
+          <button type="button" class="btn btn-primary btn-xs tw-btn-confirm" data-tw-done>✓ เสร็จสิ้น</button>
+        </div>
+      `;
+
+      const tray = { id: trayId, el, selH: 0, selM: 0, drumH: null, drumM: null };
+      const applyLive = () => {
+        const hh = String(tray.selH).padStart(2, '0');
+        const mm = String(tray.selM).padStart(2, '0');
+        const readout = el.querySelector('[data-tw-readout]');
+        if (readout) readout.textContent = `${hh}:${mm} น.`;
+        el.querySelectorAll('.tw-preset-btn').forEach((b) => b.classList.toggle('active', b.dataset.twMin === mm));
+        if (this.activeId && this.activeTrayId === trayId) {
           this.set(this.activeId, `${hh}:${mm}`, true);
         }
+      };
+
+      tray.drumH = this.createDrum(el.querySelector('[data-tw-col-h]'), 24, (h) => { tray.selH = h; applyLive(); });
+      tray.drumM = this.createDrum(el.querySelector('[data-tw-col-m]'), 60, (m) => { tray.selM = m; applyLive(); });
+      tray.applyLive = applyLive;
+
+      el.addEventListener('click', (e) => {
+        const p = e.target.closest('[data-tw-min]');
+        if (p) { tray.drumM.spinToValue(parseInt(p.dataset.twMin, 10) || 0); return; }
+        if (e.target.closest('[data-tw-now]')) {
+          const [nh, nm] = Utils.nowTimeHHMM().split(':').map(Number);
+          tray.drumH.spinToValue(nh);
+          tray.drumM.spinToValue(nm);
+          return;
+        }
+        if (e.target.closest('[data-tw-clear]')) {
+          if (this.activeId) this.set(this.activeId, '', true);
+          this.close();
+          return;
+        }
+        if (e.target.closest('[data-tw-done]')) {
+          this.close();
+        }
+      });
+
+      this.trays[trayId] = tray;
+      return tray;
+    },
+
+    open(id, trayId, title) {
+      if (this.activeId === id) {
         this.close();
-      });
-
-      this.modalBound = true;
-    },
-
-    syncWheelUI() {
-      const hh = String(this.selH).padStart(2, '0');
-      const mm = String(this.selM).padStart(2, '0');
-      const readout = document.getElementById('tw-readout');
-      if (readout) readout.textContent = `${hh}:${mm} น.`;
-      document.querySelectorAll('.tw-preset-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.twMin === mm);
-      });
-    },
-
-    open(id, title) {
-      this.ensureModal();
-      const modal = document.getElementById('time24-picker-modal');
-      const colH = document.getElementById('tw-col-h');
-      const colM = document.getElementById('tw-col-m');
+        return;
+      }
+      this.close();
+      const tray = this.ensureTray(trayId);
       const hidden = document.getElementById(id);
-      if (!modal || !hidden) return;
+      if (!tray || !hidden) return;
 
       this.activeId = id;
+      this.activeTrayId = trayId;
       const cfg = this.fields[id] || {};
-      document.getElementById('tw-title').textContent = title || 'เลือกเวลา';
-      document.getElementById('tw-btn-clear').classList.toggle('hidden', !cfg.optional);
+      const box = document.getElementById(`box-${id}`);
+      if (box) box.classList.add('is-open');
+
+      tray.el.querySelector('[data-tw-title]').textContent = `เลื่อนเลือก${title || 'เวลา'}`;
+      tray.el.querySelector('[data-tw-clear]').classList.toggle('hidden', !cfg.optional);
 
       let initial = (hidden.value || '').trim();
-      if (!initial || !initial.includes(':')) {
+      const wasEmpty = !initial || !initial.includes(':');
+      if (wasEmpty) {
         initial = (id === 'le-to-time' && document.getElementById('le-time')?.value) || Utils.nowTimeHHMM();
       }
       const [rh, rm] = initial.split(':').map((n) => parseInt(n, 10) || 0);
-      this.selH = Math.max(0, Math.min(23, rh));
-      this.selM = Math.max(0, Math.min(59, rm));
+      tray.selH = Math.max(0, Math.min(23, rh));
+      tray.selM = Math.max(0, Math.min(59, rm));
 
-      modal.classList.remove('hidden');
-      colH.style.scrollSnapType = 'none';
-      colM.style.scrollSnapType = 'none';
-      colH.scrollTop = (24 + this.selH) * this.ITEM_H;
-      colM.scrollTop = (60 + this.selM) * this.ITEM_H;
-      this.apply3D(colH, this.itemsH, 24);
-      this.apply3D(colM, this.itemsM, 60);
-      this.syncWheelUI();
-      requestAnimationFrame(() => {
-        colH.style.scrollSnapType = 'y mandatory';
-        colM.style.scrollSnapType = 'y mandatory';
-      });
+      tray.el.classList.remove('hidden');
+      tray.drumH.setImmediate(tray.selH);
+      tray.drumM.setImmediate(tray.selM);
+      tray.applyLive();
     },
 
     close() {
-      const modal = document.getElementById('time24-picker-modal');
-      if (modal) modal.classList.add('hidden');
+      if (this.activeId) {
+        const box = document.getElementById(`box-${this.activeId}`);
+        if (box) box.classList.remove('is-open');
+      }
+      if (this.activeTrayId && this.trays[this.activeTrayId]) {
+        const tray = this.trays[this.activeTrayId];
+        tray.drumH.stopAnim();
+        tray.drumM.stopAnim();
+        tray.el.classList.add('hidden');
+      }
       this.activeId = null;
+      this.activeTrayId = null;
     },
 
     refreshLayout() {},
 
     init(id, opts = {}) {
       this.fields[id] = opts;
-      this.ensureModal();
       const trigger = document.getElementById(`btn-${id}`);
       const clearBtn = document.getElementById(`clear-${id}`);
       if (trigger) {
         trigger.addEventListener('click', () => {
-          this.open(id, trigger.dataset.time24Title);
+          this.open(id, trigger.dataset.time24Tray, trigger.dataset.time24Title);
         });
       }
       if (clearBtn) {
         clearBtn.addEventListener('click', (e) => {
           e.stopPropagation();
+          if (this.activeId === id) this.close();
           this.set(id, '', true);
         });
       }
@@ -537,6 +595,7 @@
   }
 
   function resetLogEntryForm() {
+    Time24.close();
     document.getElementById('shift-entry-form').reset();
     document.getElementById('le-id').value = '';
     document.getElementById('le-date').value = Utils.todayISO();
@@ -934,6 +993,7 @@
   }
 
   function resetWorkOrderForm() {
+    Time24.close();
     document.getElementById('work-order-form').reset();
     document.getElementById('wo-id').value = '';
     document.getElementById('wo-linked-log-id').value = '';
@@ -1878,6 +1938,35 @@
     state.currentModalPrintFn = null;
   }
 
+  function confirmDeleteMessage(itemSummary, onConfirm) {
+    const bodyHTML = `
+      <div class="del-confirm-wrap">
+        <div class="del-confirm-icon">
+          <svg style="width:26px;height:26px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18"/>
+            <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6M14 11v6"/>
+          </svg>
+        </div>
+        <div class="del-confirm-title">คุณต้องการลบข้อความใช่หรือไม่</div>
+        ${itemSummary ? `<div class="del-confirm-item">${esc(itemSummary)}</div>` : ''}
+      </div>
+    `;
+    const footerHTML = `
+      <button type="button" class="btn btn-outline btn-sm" id="modal-close-bottom">ยกเลิก</button>
+      <button type="button" class="btn btn-danger-solid btn-sm" id="btn-confirm-delete-ok">ยืนยันลบข้อความ</button>
+    `;
+    openModal('ยืนยันการลบข้อมูล', 'กรุณาตรวจสอบรายการก่อนกดยืนยัน', bodyHTML, footerHTML, null);
+    const okBtn = document.getElementById('btn-confirm-delete-ok');
+    if (okBtn) {
+      okBtn.addEventListener('click', () => {
+        closeModal();
+        if (typeof onConfirm === 'function') onConfirm();
+      });
+    }
+  }
+
   function openLogModal(logId) {
     const l = Store.getLogById(logId);
     if (!l) return;
@@ -2563,8 +2652,7 @@
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        const tw = document.getElementById('time24-picker-modal');
-        if (tw && !tw.classList.contains('hidden')) { Time24.close(); return; }
+        if (Time24.activeId) { Time24.close(); return; }
         const lb = document.getElementById('image-lightbox');
         if (lb && !lb.classList.contains('hidden')) { closeLightbox(); return; }
         closeModal();
@@ -2717,10 +2805,12 @@
       if (target.dataset.deleteWo) {
         const w = Store.getWorkOrderById(target.dataset.deleteWo);
         if (!w) return;
-        if (!confirm(`ยืนยันการลบใบงานแจ้งซ่อม ${w.code} (${w.machineNumber}) หรือไม่?`)) return;
-        Store.deleteWorkOrder(w.id);
-        showToast(`ลบใบงานแจ้งซ่อม ${w.code} แล้ว`, 'info');
-        refreshCurrentView();
+        const summary = `${w.code}${w.machineNumber ? ` (${w.machineNumber})` : ''} — ${(w.symptom || '').slice(0, 80)}`;
+        confirmDeleteMessage(summary, () => {
+          Store.deleteWorkOrder(w.id);
+          showToast(`ลบใบงานแจ้งซ่อม ${w.code} แล้ว`, 'info');
+          refreshCurrentView();
+        });
         return;
       }
 
@@ -2824,10 +2914,12 @@
       if (target.dataset.deleteLog) {
         const l = Store.getLogById(target.dataset.deleteLog);
         if (!l) return;
-        if (!confirm(`ยืนยันการลบรายการ ${l.code} (${Utils.formatDateRefineTH(l.date)} ${Utils.formatTimeTH(l.time)}) หรือไม่?`)) return;
-        Store.deleteLogEntry(l.id);
-        showToast(`ลบรายการ ${l.code} แล้ว`, 'info');
-        refreshCurrentView();
+        const summary = `${l.code} (${Utils.formatDateRefineTH(l.date)} ${Utils.formatTimeTH(l.time)}) — ${(l.detail || '').slice(0, 80)}`;
+        confirmDeleteMessage(summary, () => {
+          Store.deleteLogEntry(l.id);
+          showToast(`ลบรายการ ${l.code} แล้ว`, 'info');
+          refreshCurrentView();
+        });
         return;
       }
 
@@ -2867,10 +2959,12 @@
       if (target.dataset.deleteConcern) {
         const c = Store.getConcernById(target.dataset.deleteConcern);
         if (!c) return;
-        if (!confirm(`ยืนยันการลบรายการ ${c.code} (${c.title}) หรือไม่?`)) return;
-        Store.deleteConcern(c.id);
-        showToast(`ลบรายการ ${c.code} แล้ว`, 'info');
-        refreshCurrentView();
+        const summary = `${c.code} — ${(c.title || '').slice(0, 80)}`;
+        confirmDeleteMessage(summary, () => {
+          Store.deleteConcern(c.id);
+          showToast(`ลบรายการ ${c.code} แล้ว`, 'info');
+          refreshCurrentView();
+        });
       }
     });
 

@@ -232,12 +232,12 @@
                 </div>
               </div>
 
-              <!-- Row 2: Start Time + End Time + Total (24-Hour 3D Scroll-Wheel Popup) -->
+              <!-- Row 2: Start Time + End Time + Total (Inline Expandable 3D Drum Wheel — No Popup) -->
               <div class="entry-grid-time">
                 <div class="field">
                   <label for="btn-le-time">เวลาเริ่ม <span class="req">*</span></label>
                   <div class="time24-box" id="box-le-time">
-                    <button type="button" class="time24-trigger" id="btn-le-time" data-time24-open="le-time" data-time24-title="เลือกเวลาเริ่ม">
+                    <button type="button" class="time24-trigger" id="btn-le-time" data-time24-open="le-time" data-time24-tray="le-time-tray" data-time24-title="เวลาเริ่ม">
                       <span class="time24-display" id="disp-le-time">00:00 น.</span>
                       <svg class="time24-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                     </button>
@@ -247,7 +247,7 @@
                 <div class="field">
                   <label for="btn-le-to-time">เวลาเสร็จ <span class="req hidden" id="le-to-time-req">*</span></label>
                   <div class="time24-box" id="box-le-to-time">
-                    <button type="button" class="time24-trigger" id="btn-le-to-time" data-time24-open="le-to-time" data-time24-title="เลือกเวลาเสร็จ">
+                    <button type="button" class="time24-trigger" id="btn-le-to-time" data-time24-open="le-to-time" data-time24-tray="le-time-tray" data-time24-title="เวลาเสร็จ">
                       <span class="time24-display is-placeholder" id="disp-le-to-time">--:--</span>
                       <svg class="time24-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                     </button>
@@ -260,6 +260,7 @@
                   <input type="text" id="le-total" readonly placeholder="คำนวณอัตโนมัติ" class="input-computed" />
                 </div>
               </div>
+              <div class="tw-inline-tray hidden" id="le-time-tray"></div>
 
               <!-- Row 3: Type + Dept + Machine -->
               <div class="entry-grid-meta">
@@ -467,7 +468,7 @@
                 <div class="field">
                   <label for="btn-wo-time">เวลาที่พบ <span class="req">*</span></label>
                   <div class="time24-box" id="box-wo-time">
-                    <button type="button" class="time24-trigger" id="btn-wo-time" data-time24-open="wo-time" data-time24-title="เลือกเวลาที่พบ">
+                    <button type="button" class="time24-trigger" id="btn-wo-time" data-time24-open="wo-time" data-time24-tray="wo-time-tray" data-time24-title="เวลาที่พบ">
                       <span class="time24-display" id="disp-wo-time">00:00 น.</span>
                       <svg class="time24-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                     </button>
@@ -488,6 +489,7 @@
                   </select>
                 </div>
               </div>
+              <div class="tw-inline-tray hidden" id="wo-time-tray"></div>
 
               <div class="form-grid form-grid-2">
                 <div class="field">
@@ -1129,42 +1131,6 @@
       </div>
       <div class="modal-body" id="modal-body"></div>
       <div class="modal-footer" id="modal-footer"></div>
-    </div>
-  </div>
-
-  <!-- Pop-up iOS-Style 3D Cylindrical 24-Hour Scroll-Wheel Time Picker -->
-  <div class="tw-backdrop hidden" id="time24-picker-modal" role="dialog" aria-modal="true" aria-labelledby="tw-title">
-    <div class="tw-sheet">
-      <div class="tw-header">
-        <div>
-          <div class="tw-title" id="tw-title">เลือกเวลา</div>
-          <div class="tw-sub">เลื่อนขึ้น-ลงแบบวงล้อ หรือแตะตัวเลข (24 ชม.)</div>
-        </div>
-        <div class="tw-readout" id="tw-readout">08:00 น.</div>
-      </div>
-      <div class="tw-col-heads">
-        <span>ชั่วโมง (00–23)</span>
-        <span>นาที (00–59)</span>
-      </div>
-      <div class="tw-stage">
-        <div class="tw-highlight" aria-hidden="true"><span class="tw-highlight-colon">:</span></div>
-        <div class="tw-fade tw-fade-top" aria-hidden="true"></div>
-        <div class="tw-fade tw-fade-bottom" aria-hidden="true"></div>
-        <div class="tw-col" id="tw-col-h" role="listbox" aria-label="ชั่วโมง"></div>
-        <div class="tw-col" id="tw-col-m" role="listbox" aria-label="นาที"></div>
-      </div>
-      <div class="tw-presets">
-        <button type="button" class="tw-preset-btn" data-tw-min="00">:00</button>
-        <button type="button" class="tw-preset-btn" data-tw-min="15">:15</button>
-        <button type="button" class="tw-preset-btn" data-tw-min="30">:30</button>
-        <button type="button" class="tw-preset-btn" data-tw-min="45">:45</button>
-      </div>
-      <div class="tw-footer">
-        <button type="button" class="btn btn-outline btn-sm" id="tw-btn-now">🕒 ตอนนี้</button>
-        <button type="button" class="btn btn-outline btn-sm hidden" id="tw-btn-clear">ล้าง</button>
-        <button type="button" class="btn btn-outline btn-sm" id="tw-btn-cancel">ยกเลิก</button>
-        <button type="button" class="btn btn-primary btn-sm tw-btn-confirm" id="tw-btn-confirm">✓ ตกลง</button>
-      </div>
     </div>
   </div>
 
