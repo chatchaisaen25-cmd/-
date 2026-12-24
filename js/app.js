@@ -85,6 +85,9 @@
     if (viewName === 'dashboard') renderDashboard();
     if (viewName === 'concern-tracker') renderConcernTracker();
     if (viewName === 'concern-form' && !opts.preserveForm) populateLinkedLogDropdown();
+    if (viewName === 'shift-logbook' || viewName === 'work-orders') {
+      requestAnimationFrame(() => Time24.refreshLayout());
+    }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -124,6 +127,7 @@
       btn.setAttribute('aria-expanded', String(!collapsed));
       btn.textContent = collapsed ? '+ เปิดใบแจ้งซ่อม ▼' : 'พับฟอร์ม ▲';
     }
+    if (!collapsed) requestAnimationFrame(() => Time24.refreshLayout());
   }
 
   function setEntryFormCollapsed(collapsed) {
@@ -135,6 +139,7 @@
       btn.setAttribute('aria-expanded', String(!collapsed));
       btn.textContent = collapsed ? 'กรอกใหม่ ▼' : 'พับฟอร์ม ▲';
     }
+    if (!collapsed) requestAnimationFrame(() => Time24.refreshLayout());
   }
 
   function setLogDisplayMode(mode) {
@@ -168,7 +173,7 @@
      ======================================================================== */
   const STOP_MELT_TYPE = 'หยุดละลายน้ำตาล/หยุดโหลดน้ำตาล';
 
-  /* ---------- Unified 24-Hour Scroll-Wheel Time Picker (00-23 : 00-59) ---------- */
+  /* ---------- Pop-up iOS-Style 3D Cylindrical 24-Hour Scroll-Wheel Time Picker ---------- */
   const Time24 = {
     ITEM_H: 44,
     fields: {},
@@ -176,6 +181,38 @@
     activeId: null,
     selH: 0,
     selM: 0,
+    itemsH: [],
+    itemsM: [],
+
+    buildLoopItems(count) {
+      let html = '';
+      for (let copy = 0; copy < 3; copy++) {
+        for (let i = 0; i < count; i++) {
+          const v = String(i).padStart(2, '0');
+          html += `<div class="tw-item" data-idx="${copy * count + i}" data-val="${i}" role="option">${v}</div>`;
+        }
+      }
+      return html;
+    },
+
+    apply3D(col, items, count) {
+      const floatIdx = col.scrollTop / this.ITEM_H;
+      const centerIdx = Math.round(floatIdx);
+      const start = Math.max(0, centerIdx - 4);
+      const end = Math.min(items.length - 1, centerIdx + 4);
+      for (let i = start; i <= end; i++) {
+        const dist = i - floatIdx;
+        const absD = Math.abs(dist);
+        const rot = Math.max(-68, Math.min(68, -dist * 24));
+        const sc = Math.max(0.75, 1 - absD * 0.08);
+        const op = Math.max(0.16, 1 - absD * 0.28);
+        const el = items[i];
+        el.style.transform = `rotateX(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+        el.style.opacity = op.toFixed(2);
+        el.classList.toggle('active', absD < 0.48);
+      }
+      return ((centerIdx % count) + count) % count;
+    },
 
     ensureModal() {
       if (this.modalBound) return;
@@ -184,37 +221,58 @@
       const colM = document.getElementById('tw-col-m');
       if (!modal || !colH || !colM) return;
 
-      colH.innerHTML = Array.from({ length: 24 }, (_, i) => {
-        const v = String(i).padStart(2, '0');
-        return `<div class="tw-item" data-tw-h="${i}" role="option">${v}</div>`;
-      }).join('');
-      colM.innerHTML = Array.from({ length: 60 }, (_, i) => {
-        const v = String(i).padStart(2, '0');
-        return `<div class="tw-item" data-tw-m="${i}" role="option">${v}</div>`;
-      }).join('');
+      colH.innerHTML = this.buildLoopItems(24);
+      colM.innerHTML = this.buildLoopItems(60);
+      this.itemsH = Array.from(colH.children);
+      this.itemsM = Array.from(colM.children);
 
-      const bindCol = (col, max, onChange) => {
+      const bindCol = (col, items, count, onChange) => {
         let raf = 0;
+        let settleTimer = 0;
+
+        const recenter = (val) => {
+          const curIdx = Math.round(col.scrollTop / Time24.ITEM_H);
+          if (curIdx < count || curIdx >= count * 2) {
+            col.style.scrollSnapType = 'none';
+            col.scrollTop = (count + val) * Time24.ITEM_H;
+            Time24.apply3D(col, items, count);
+            requestAnimationFrame(() => { col.style.scrollSnapType = 'y mandatory'; });
+          }
+        };
+
         col.addEventListener('scroll', () => {
           if (raf) cancelAnimationFrame(raf);
           raf = requestAnimationFrame(() => {
-            const idx = Math.max(0, Math.min(max, Math.round(col.scrollTop / Time24.ITEM_H)));
-            onChange(idx);
+            const floatIdx = col.scrollTop / Time24.ITEM_H;
+            if (floatIdx < 4 || floatIdx > count * 3 - 5) {
+              const vNow = ((Math.round(floatIdx) % count) + count) % count;
+              col.style.scrollSnapType = 'none';
+              col.scrollTop = (count + vNow) * Time24.ITEM_H;
+              requestAnimationFrame(() => { col.style.scrollSnapType = 'y mandatory'; });
+            }
+            const val = Time24.apply3D(col, items, count);
+            onChange(val);
           });
+          clearTimeout(settleTimer);
+          settleTimer = setTimeout(() => recenter(count === 24 ? this.selH : this.selM), 120);
         }, { passive: true });
 
-        // Click item to snap smoothly to center
+        col.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const step = e.deltaY > 0 ? 1 : -1;
+          const cur = Math.round(col.scrollTop / Time24.ITEM_H);
+          col.scrollTo({ top: (cur + step) * Time24.ITEM_H, behavior: 'smooth' });
+        }, { passive: false });
+
         col.addEventListener('click', (e) => {
           const item = e.target.closest('.tw-item');
           if (!item) return;
-          const idx = item.dataset.twH !== undefined ? parseInt(item.dataset.twH, 10) : parseInt(item.dataset.twM, 10);
+          const idx = parseInt(item.dataset.idx, 10);
           if (!isNaN(idx)) {
             col.scrollTo({ top: idx * Time24.ITEM_H, behavior: 'smooth' });
-            onChange(idx);
           }
         });
 
-        // Desktop drag-to-scroll support
         let dragging = false;
         let startY = 0;
         let startTop = 0;
@@ -237,15 +295,14 @@
           dragging = false;
           col.style.scrollSnapType = 'y mandatory';
           if (moved) {
-            const idx = Math.max(0, Math.min(max, Math.round(col.scrollTop / Time24.ITEM_H)));
+            const idx = Math.round(col.scrollTop / Time24.ITEM_H);
             col.scrollTo({ top: idx * Time24.ITEM_H, behavior: 'smooth' });
-            onChange(idx);
           }
         });
       };
 
-      bindCol(colH, 23, (h) => { this.selH = h; this.syncWheelUI(); });
-      bindCol(colM, 59, (m) => { this.selM = m; this.syncWheelUI(); });
+      bindCol(colH, this.itemsH, 24, (h) => { this.selH = h; this.syncWheelUI(); });
+      bindCol(colM, this.itemsM, 60, (m) => { this.selM = m; this.syncWheelUI(); });
 
       modal.addEventListener('click', (e) => {
         if (e.target === modal) this.close();
@@ -253,7 +310,7 @@
         if (preset) {
           const m = parseInt(preset.dataset.twMin, 10) || 0;
           this.selM = m;
-          colM.scrollTo({ top: m * Time24.ITEM_H, behavior: 'smooth' });
+          colM.scrollTo({ top: (60 + m) * Time24.ITEM_H, behavior: 'smooth' });
           this.syncWheelUI();
         }
       });
@@ -263,14 +320,12 @@
         const [nh, nm] = Utils.nowTimeHHMM().split(':').map(Number);
         this.selH = nh;
         this.selM = nm;
-        colH.scrollTo({ top: nh * Time24.ITEM_H, behavior: 'smooth' });
-        colM.scrollTo({ top: nm * Time24.ITEM_H, behavior: 'smooth' });
+        colH.scrollTo({ top: (24 + nh) * Time24.ITEM_H, behavior: 'smooth' });
+        colM.scrollTo({ top: (60 + nm) * Time24.ITEM_H, behavior: 'smooth' });
         this.syncWheelUI();
       });
       document.getElementById('tw-btn-clear').addEventListener('click', () => {
-        if (this.activeId) {
-          this.set(this.activeId, '', true);
-        }
+        if (this.activeId) this.set(this.activeId, '', true);
         this.close();
       });
       document.getElementById('tw-btn-confirm').addEventListener('click', () => {
@@ -290,13 +345,6 @@
       const mm = String(this.selM).padStart(2, '0');
       const readout = document.getElementById('tw-readout');
       if (readout) readout.textContent = `${hh}:${mm} น.`;
-
-      document.querySelectorAll('#tw-col-h .tw-item').forEach((el, idx) => {
-        el.classList.toggle('active', idx === this.selH);
-      });
-      document.querySelectorAll('#tw-col-m .tw-item').forEach((el, idx) => {
-        el.classList.toggle('active', idx === this.selM);
-      });
       document.querySelectorAll('.tw-preset-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.twMin === mm);
       });
@@ -317,19 +365,24 @@
 
       let initial = (hidden.value || '').trim();
       if (!initial || !initial.includes(':')) {
-        // If end time is empty, start wheel near start time or current time for quick scrolling
-        const fallback = (id === 'le-to-time' && document.getElementById('le-time')?.value) || Utils.nowTimeHHMM();
-        initial = fallback;
+        initial = (id === 'le-to-time' && document.getElementById('le-time')?.value) || Utils.nowTimeHHMM();
       }
       const [rh, rm] = initial.split(':').map((n) => parseInt(n, 10) || 0);
       this.selH = Math.max(0, Math.min(23, rh));
       this.selM = Math.max(0, Math.min(59, rm));
 
       modal.classList.remove('hidden');
-      // Position wheels immediately to current value
-      colH.scrollTop = this.selH * this.ITEM_H;
-      colM.scrollTop = this.selM * this.ITEM_H;
+      colH.style.scrollSnapType = 'none';
+      colM.style.scrollSnapType = 'none';
+      colH.scrollTop = (24 + this.selH) * this.ITEM_H;
+      colM.scrollTop = (60 + this.selM) * this.ITEM_H;
+      this.apply3D(colH, this.itemsH, 24);
+      this.apply3D(colM, this.itemsM, 60);
       this.syncWheelUI();
+      requestAnimationFrame(() => {
+        colH.style.scrollSnapType = 'y mandatory';
+        colM.style.scrollSnapType = 'y mandatory';
+      });
     },
 
     close() {
@@ -337,6 +390,8 @@
       if (modal) modal.classList.add('hidden');
       this.activeId = null;
     },
+
+    refreshLayout() {},
 
     init(id, opts = {}) {
       this.fields[id] = opts;
@@ -780,6 +835,30 @@
   /* ========================================================================
      VIEW 1.5: MAINTENANCE WORK ORDERS (ใบงานแจ้งซ่อม)
      ======================================================================== */
+  const WO_HANDOVER_ITEMS = [
+    ['1', '1. เก็บเครื่องมือช่าง น็อต สกรู และเศษโลหะครบถ้วน (ป้องกันสิ่งแปลกปลอมปนเปื้อน)'],
+    ['2', '2. ทำความสะอาดคราบน้ำมัน จาระบี และเศษชิ้นงานบริเวณเครื่องจักรเรียบร้อย'],
+    ['3', '3. ติดตั้งการ์ดนิรภัย ฝาครอบ และอุปกรณ์ป้องกันครบทุกจุด'],
+    ['4', '4. ทดสอบเดินเครื่องปกติ ไม่มีเสียงดังผิดปกติหรือรอยรั่วซึม'],
+    ['5', '5. พื้นที่รอบเครื่องสะอาดตามมาตรฐาน 5ส. / GMP พร้อมส่งมอบเดินไลน์ผลิต']
+  ];
+
+  function getSelectedWoChecklist() {
+    return Array.from(document.querySelectorAll('#wo-handover-checklist input[name="wo-checklist"]:checked'))
+      .map((cb) => cb.value);
+  }
+
+  function updateWoChecklistBadge() {
+    const count = getSelectedWoChecklist().length;
+    const badge = document.getElementById('wo-checklist-count');
+    if (badge) badge.textContent = `ผ่าน ${count}/5 ข้อ`;
+    const btnAll = document.getElementById('btn-wo-check-all');
+    if (btnAll) btnAll.textContent = count === 5 ? 'ยกเลิกทั้งหมด' : 'ติ๊กครบทั้งหมด';
+    const reqMark = document.getElementById('wo-inspector-req');
+    const st = document.getElementById('wo-status')?.value;
+    if (reqMark) reqMark.classList.toggle('hidden', st !== 'completed');
+  }
+
   function renderWoPhotoPreview() {
     const container = document.getElementById('preview-wo-photo');
     if (!container) return;
@@ -875,6 +954,12 @@
     state.woAfterPhotos = [];
     renderWoPhotoPreview();
     renderWoAfterPhotoPreview();
+    document.querySelectorAll('#wo-handover-checklist input[name="wo-checklist"]').forEach((cb) => { cb.checked = false; });
+    const noteEl = document.getElementById('wo-handover-note');
+    if (noteEl) noteEl.value = '';
+    const inspReset = document.getElementById('wo-inspector');
+    if (inspReset) inspReset.value = '';
+    updateWoChecklistBadge();
   }
 
   function openCreateWorkOrderFromLog(logId) {
@@ -953,11 +1038,16 @@
     document.getElementById('wo-symptom').value = wo.symptom || '';
     document.getElementById('wo-status').value = wo.status || 'requested';
     document.getElementById('wo-technician').value = wo.technician || '';
-    const inspEl = document.getElementById('wo-inspector');
-    ensureSelectOption(inspEl, wo.inspector || '');
-    inspEl.value = wo.inspector || '';
+    document.getElementById('wo-inspector').value = wo.inspector || '';
     document.getElementById('wo-action').value = wo.actionTaken || '';
     document.getElementById('wo-parts').value = wo.partsUsed || '';
+    const checkedArr = Array.isArray(wo.handoverChecklist) ? wo.handoverChecklist.map(String) : [];
+    document.querySelectorAll('#wo-handover-checklist input[name="wo-checklist"]').forEach((cb) => {
+      cb.checked = checkedArr.includes(cb.value);
+    });
+    const noteEl = document.getElementById('wo-handover-note');
+    if (noteEl) noteEl.value = wo.handoverNote || '';
+    updateWoChecklistBadge();
     state.woPhotos = Array.isArray(wo.photos) ? [...wo.photos] : (wo.photo ? [wo.photo] : []);
     state.woAfterPhotos = Array.isArray(wo.afterPhotos) ? [...wo.afterPhotos] : [];
     renderWoPhotoPreview();
@@ -993,6 +1083,14 @@
     }
 
     const status = document.getElementById('wo-status').value;
+    const inspector = document.getElementById('wo-inspector').value.trim();
+    const handoverChecklist = getSelectedWoChecklist();
+    const handoverNote = (document.getElementById('wo-handover-note')?.value || '').trim();
+    if (status === 'completed' && !inspector) {
+      showToast('กรุณาระบุชื่อผู้ตรวจรับงาน (หัวหน้างาน / ฝ่ายผลิต / QA) ก่อนปิดใบงาน', 'warn');
+      document.getElementById('wo-inspector').focus();
+      return;
+    }
     const payload = {
       id: document.getElementById('wo-id').value || undefined,
       linkedLogId: document.getElementById('wo-linked-log-id').value || '',
@@ -1007,13 +1105,15 @@
       symptom,
       status,
       technician: document.getElementById('wo-technician').value.trim(),
-      inspector: document.getElementById('wo-inspector').value,
+      inspector,
       actionTaken: document.getElementById('wo-action').value.trim(),
       partsUsed: document.getElementById('wo-parts').value.trim(),
       completedAt: status === 'completed' ? `${Utils.todayISO()} ${Utils.nowTimeHHMM()}` : '',
       photos: [...state.woPhotos],
       photo: state.woPhotos[0] || '',
-      afterPhotos: [...state.woAfterPhotos]
+      afterPhotos: [...state.woAfterPhotos],
+      handoverChecklist,
+      handoverNote
     };
 
     const saved = Store.saveWorkOrder(payload);
@@ -1095,6 +1195,8 @@
             <span class="pill pill-slate">${esc(w.department)}</span>
             <span class="text-muted">ผู้แจ้ง: <strong>${esc(w.requester)}</strong></span>
             ${w.technician ? `<span class="text-muted">ช่าง: <strong>${esc(w.technician)}</strong></span>` : ''}
+            ${w.inspector ? `<span class="text-muted">ตรวจรับ: <strong>${esc(w.inspector)}</strong></span>` : ''}
+            ${(Array.isArray(w.handoverChecklist) && w.handoverChecklist.length) ? `<span class="wo-photo-badge wo-badge-after">✓ GMP/5S ${w.handoverChecklist.length}/5</span>` : ''}
           </div>
 
           ${w.actionTaken ? `<div class="text-muted" style="background:rgba(240,249,255,0.75);padding:7px 10px;border-radius:9px;margin-bottom:8px;">ผลการซ่อม: ${esc(w.actionTaken)}</div>` : ''}
@@ -1174,7 +1276,26 @@
         if (!afterImgs.length) return '';
         return `
           <div class="wo-detail-photo-head"><span class="wo-photo-badge wo-badge-after">หลังซ่อม / ตรวจรับ</span><span>รูปภาพหลังดำเนินการซ่อม (${afterImgs.length} รูป)</span></div>
-          <div class="detail-photos">${afterImgs.map((src, idx) => `<div class="detail-photo-card"><div class="detail-box-label">หลังซ่อม รูปที่ ${idx + 1}</div><img src="${src}" alt="รูปหลังซ่อม ${idx + 1}" data-zoom-wo="${esc(w.id)}" data-zoom-idx="${beforeCount + idx}" title="แตะเพื่อซูมขยาย" /><span class="photo-zoom-hint">🔍 แตะที่ภาพเพื่อซูมขยาย</span></div>`).join('')}</div>`;
+          <div class="detail-photos" style="margin-bottom:12px;">${afterImgs.map((src, idx) => `<div class="detail-photo-card"><div class="detail-box-label">หลังซ่อม รูปที่ ${idx + 1}</div><img src="${src}" alt="รูปหลังซ่อม ${idx + 1}" data-zoom-wo="${esc(w.id)}" data-zoom-idx="${beforeCount + idx}" title="แตะเพื่อซูมขยาย" /><span class="photo-zoom-hint">🔍 แตะที่ภาพเพื่อซูมขยาย</span></div>`).join('')}</div>`;
+      })()}
+
+      ${(() => {
+        const checked = Array.isArray(w.handoverChecklist) ? w.handoverChecklist.map(String) : [];
+        return `
+          <div class="wo-handover-box" style="margin-top:10px;">
+            <div class="wo-handover-head" style="margin-bottom:6px;">
+              <div class="wo-handover-title">✓ การตรวจรับงาน &amp; Checklist ความสะอาดหลังซ่อม (GMP / 5S Handover)</div>
+              <span class="wo-photo-badge wo-badge-after">ผ่าน ${checked.length}/5 ข้อ</span>
+            </div>
+            <div class="text-muted" style="margin-bottom:6px;">ผู้ตรวจรับงาน: <strong>${esc(w.inspector || 'ยังไม่ระบุ')}</strong></div>
+            <div class="wo-detail-checklist">
+              ${WO_HANDOVER_ITEMS.map(([k, txt]) => {
+                const ok = checked.includes(k);
+                return `<div class="wo-detail-check-row ${ok ? 'is-passed' : ''}"><span>${ok ? '☑' : '☐'}</span><span>${esc(txt)}</span></div>`;
+              }).join('')}
+            </div>
+            ${w.handoverNote ? `<div class="text-muted" style="margin-top:8px;padding-top:6px;border-top:1px dashed rgba(16,185,129,0.4);">หมายเหตุการตรวจรับ: <strong>${esc(w.handoverNote)}</strong></div>` : ''}
+          </div>`;
       })()}
     `;
 
@@ -2239,6 +2360,14 @@
     });
     document.getElementById('btn-wo-after-camera').addEventListener('click', () => document.getElementById('wo-after-camera-input').click());
     document.getElementById('btn-wo-after-upload').addEventListener('click', () => document.getElementById('wo-after-photo').click());
+    document.getElementById('wo-status').addEventListener('change', updateWoChecklistBadge);
+    document.getElementById('wo-handover-checklist').addEventListener('change', updateWoChecklistBadge);
+    document.getElementById('btn-wo-check-all').addEventListener('click', () => {
+      const cbs = Array.from(document.querySelectorAll('#wo-handover-checklist input[name="wo-checklist"]'));
+      const allChecked = cbs.every((cb) => cb.checked);
+      cbs.forEach((cb) => { cb.checked = !allChecked; });
+      updateWoChecklistBadge();
+    });
 
     // Shift log photo capture & upload
     document.getElementById('btn-le-camera').addEventListener('click', () => document.getElementById('le-camera-input').click());

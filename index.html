@@ -232,7 +232,7 @@
                 </div>
               </div>
 
-              <!-- Row 2: Start Time + End Time + Total (Unified 24-Hour Scroll-Wheel Picker) -->
+              <!-- Row 2: Start Time + End Time + Total (24-Hour 3D Scroll-Wheel Popup) -->
               <div class="entry-grid-time">
                 <div class="field">
                   <label for="btn-le-time">เวลาเริ่ม <span class="req">*</span></label>
@@ -570,7 +570,7 @@
               <!-- Maintenance Execution & Sign-off Section -->
               <div class="wo-exec-box mt-12">
                 <div class="wo-exec-title">ส่วนบันทึกผลการซ่อมและตรวจรับงาน (Maintenance Execution)</div>
-                <div class="form-grid form-grid-3">
+                <div class="form-grid form-grid-2">
                   <div class="field">
                     <label for="wo-status">สถานะใบงาน</label>
                     <select id="wo-status">
@@ -583,19 +583,6 @@
                   <div class="field">
                     <label for="wo-technician">ช่างผู้รับผิดชอบ</label>
                     <input type="text" id="wo-technician" placeholder="ชื่อช่าง / ทีมซ่อมบำรุง" />
-                  </div>
-                  <div class="field">
-                    <label for="wo-inspector">ผู้ตรวจรับงาน (ฝ่ายผลิต)</label>
-                    <select id="wo-inspector">
-                      <option value="">-- ยังไม่ตรวจรับ --</option>
-                      <option value="เอรวรรณ">เอรวรรณ</option>
-                      <option value="ธีระศักดิ์">ธีระศักดิ์</option>
-                      <option value="วรพจน์">วรพจน์</option>
-                      <option value="ต้นตระการ">ต้นตระการ</option>
-                      <option value="พัฒนพงษ์">พัฒนพงษ์</option>
-                      <option value="นิคม">นิคม</option>
-                      <option value="ณัฐวุฒิ">ณัฐวุฒิ</option>
-                    </select>
                   </div>
                 </div>
                 <div class="form-grid form-grid-2">
@@ -636,6 +623,50 @@
                       <input type="file" id="wo-after-photo" accept="image/*" multiple hidden />
                     </div>
                     <div class="photo-thumb-grid" id="preview-wo-after-photo"></div>
+                  </div>
+                </div>
+
+                <!-- GMP / 5S Handover Checklist Section -->
+                <div class="wo-handover-box mt-12">
+                  <div class="wo-handover-head">
+                    <div class="wo-handover-title">✓ การตรวจรับงาน &amp; Checklist ความสะอาดหลังซ่อม (GMP / 5S Handover)</div>
+                    <div class="action-group">
+                      <span class="wo-photo-badge wo-badge-after" id="wo-checklist-count">ผ่าน 0/5 ข้อ</span>
+                      <button type="button" class="btn btn-outline btn-xs" id="btn-wo-check-all" style="color:#047857;border-color:rgba(16,185,129,0.5);">ติ๊กครบทั้งหมด</button>
+                    </div>
+                  </div>
+
+                  <div class="field" style="margin-bottom:10px;">
+                    <label for="wo-inspector">ชื่อผู้ตรวจรับงาน (หัวหน้างาน / ฝ่ายผลิต / QA) <span class="req hidden" id="wo-inspector-req">*</span></label>
+                    <input type="text" id="wo-inspector" list="recorder-suggestions" placeholder="เลือกหรือพิมพ์ชื่อผู้ตรวจรับงาน เช่น เอรวรรณ, หัวหน้างาน, QA" />
+                  </div>
+
+                  <div class="wo-checklist" id="wo-handover-checklist">
+                    <label class="wo-check-item">
+                      <input type="checkbox" name="wo-checklist" value="1" />
+                      <span>1. เก็บเครื่องมือช่าง น็อต สกรู และเศษโลหะครบถ้วน (ป้องกันสิ่งแปลกปลอมปนเปื้อน)</span>
+                    </label>
+                    <label class="wo-check-item">
+                      <input type="checkbox" name="wo-checklist" value="2" />
+                      <span>2. ทำความสะอาดคราบน้ำมัน จาระบี และเศษชิ้นงานบริเวณเครื่องจักรเรียบร้อย</span>
+                    </label>
+                    <label class="wo-check-item">
+                      <input type="checkbox" name="wo-checklist" value="3" />
+                      <span>3. ติดตั้งการ์ดนิรภัย ฝาครอบ และอุปกรณ์ป้องกันครบทุกจุด</span>
+                    </label>
+                    <label class="wo-check-item">
+                      <input type="checkbox" name="wo-checklist" value="4" />
+                      <span>4. ทดสอบเดินเครื่องปกติ ไม่มีเสียงดังผิดปกติหรือรอยรั่วซึม</span>
+                    </label>
+                    <label class="wo-check-item">
+                      <input type="checkbox" name="wo-checklist" value="5" />
+                      <span>5. พื้นที่รอบเครื่องสะอาดตามมาตรฐาน 5ส. / GMP พร้อมส่งมอบเดินไลน์ผลิต</span>
+                    </label>
+                  </div>
+
+                  <div class="field mt-12">
+                    <label for="wo-handover-note">หมายเหตุการตรวจรับ (ถ้ามี)</label>
+                    <input type="text" id="wo-handover-note" placeholder="เช่น พื้นที่สะอาดเรียบร้อย พร้อมเดินเครื่องผลิต" />
                   </div>
                 </div>
               </div>
@@ -1101,13 +1132,13 @@
     </div>
   </div>
 
-  <!-- Unified Mobile-Style 24-Hour Scroll-Wheel Time Picker -->
+  <!-- Pop-up iOS-Style 3D Cylindrical 24-Hour Scroll-Wheel Time Picker -->
   <div class="tw-backdrop hidden" id="time24-picker-modal" role="dialog" aria-modal="true" aria-labelledby="tw-title">
     <div class="tw-sheet">
       <div class="tw-header">
         <div>
           <div class="tw-title" id="tw-title">เลือกเวลา</div>
-          <div class="tw-sub">เลื่อนขึ้น-ลง หรือแตะตัวเลข (ระบบ 24 ชม.)</div>
+          <div class="tw-sub">เลื่อนขึ้น-ลงแบบวงล้อ หรือแตะตัวเลข (24 ชม.)</div>
         </div>
         <div class="tw-readout" id="tw-readout">08:00 น.</div>
       </div>

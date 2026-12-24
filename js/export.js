@@ -132,6 +132,8 @@
         'อะไหล่ที่ใช้',
         'ผู้ตรวจรับงาน',
         'เวลาซ่อมเสร็จ',
+        'Checklist GMP/5S',
+        'หมายเหตุการตรวจรับ',
         'อ้างอิงบันทึกกะ'
       ];
 
@@ -152,6 +154,8 @@
         w.partsUsed || '',
         w.inspector || '',
         w.completedAt || '',
+        Array.isArray(w.handoverChecklist) && w.handoverChecklist.length ? `ผ่าน ${w.handoverChecklist.length}/5 ข้อ (${w.handoverChecklist.join(',')})` : '',
+        w.handoverNote || '',
         w.linkedLogCode || ''
       ].map(csvCell).join(','));
 
@@ -447,6 +451,25 @@
             const afterImgs = Array.isArray(wo.afterPhotos) ? wo.afterPhotos.filter(Boolean) : [];
             if (!afterImgs.length) return '';
             return `<div class="print-section"><h3>รูปภาพหลังดำเนินการซ่อม / ตรวจรับงาน (After Repair)</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">${afterImgs.map((src) => `<div style="text-align:center;"><img src="${src}" style="max-width:100%;max-height:200px;border:1px solid #10b981;" /></div>`).join('')}</div></div>`;
+          })()}
+
+          ${(() => {
+            const checked = Array.isArray(wo.handoverChecklist) ? wo.handoverChecklist.map(String) : [];
+            const items = [
+              ['1', '1. เก็บเครื่องมือช่าง น็อต สกรู และเศษโลหะครบถ้วน (ป้องกันสิ่งแปลกปลอมปนเปื้อน)'],
+              ['2', '2. ทำความสะอาดคราบน้ำมัน จาระบี และเศษชิ้นงานบริเวณเครื่องจักรเรียบร้อย'],
+              ['3', '3. ติดตั้งการ์ดนิรภัย ฝาครอบ และอุปกรณ์ป้องกันครบทุกจุด'],
+              ['4', '4. ทดสอบเดินเครื่องปกติ ไม่มีเสียงดังผิดปกติหรือรอยรั่วซึม'],
+              ['5', '5. พื้นที่รอบเครื่องสะอาดตามมาตรฐาน 5ส. / GMP พร้อมส่งมอบเดินไลน์ผลิต']
+            ];
+            return `
+              <div class="print-section">
+                <h3>3. การตรวจรับงาน &amp; Checklist ความสะอาดหลังซ่อม (GMP / 5S Handover) — ผ่าน ${checked.length}/5 ข้อ</h3>
+                <table class="print-table">
+                  ${items.map(([k, txt]) => `<tr><td style="width:12%;text-align:center;font-weight:700;">${checked.includes(k) ? '☑ ผ่าน' : '☐'}</td><td>${esc(txt)}</td></tr>`).join('')}
+                  <tr><th>หมายเหตุการตรวจรับ</th><td>${esc(wo.handoverNote || '-')}</td></tr>
+                </table>
+              </div>`;
           })()}
 
           <div class="print-signatures" style="grid-template-columns:1fr 1fr 1fr;gap:16px;">

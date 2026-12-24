@@ -538,6 +538,9 @@
         inspector: 'นิคม',
         completedAt: '2026-12-21 19:30',
         photos: [],
+        afterPhotos: [],
+        handoverChecklist: ['1', '2', '3', '4', '5'],
+        handoverNote: 'พื้นที่สะอาดเรียบร้อย พร้อมเดินเครื่องผลิต 37T/H',
         linkedLogId: 'log_ref_06',
         linkedLogCode: `RF-${year}-006`,
         createdAt: now,
@@ -1036,7 +1039,9 @@
         date: normDate(w.date),
         time: normTime(w.time),
         photos: Array.isArray(w.photos) ? w.photos : (w.photo ? [w.photo] : []),
-        afterPhotos: Array.isArray(w.afterPhotos) ? w.afterPhotos : []
+        afterPhotos: Array.isArray(w.afterPhotos) ? w.afterPhotos : [],
+        handoverChecklist: Array.isArray(w.handoverChecklist) ? w.handoverChecklist : [],
+        handoverNote: w.handoverNote || ''
       }));
 
       const concerns = (Array.isArray(remote.concerns) ? remote.concerns : []).map((c) => ({
