@@ -168,74 +168,223 @@
      ======================================================================== */
   const STOP_MELT_TYPE = 'หยุดละลายน้ำตาล/หยุดโหลดน้ำตาล';
 
-  /* ---------- 24-Hour Time Picker Controller (00-23 : 00-59) ---------- */
+  /* ---------- Unified 24-Hour Scroll-Wheel Time Picker (00-23 : 00-59) ---------- */
   const Time24 = {
-    init(id, opts = {}) {
-      const hEl = document.getElementById(`${id}-h`);
-      const mEl = document.getElementById(`${id}-m`);
-      const hidden = document.getElementById(id);
-      const clearBtn = document.getElementById(`clear-${id}`);
-      if (!hEl || !mEl || !hidden) return;
+    ITEM_H: 44,
+    fields: {},
+    modalBound: false,
+    activeId: null,
+    selH: 0,
+    selM: 0,
 
-      const optBlank = opts.optional ? '<option value="">--</option>' : '';
-      let hHtml = optBlank;
-      for (let h = 0; h < 24; h++) {
-        const v = String(h).padStart(2, '0');
-        hHtml += `<option value="${v}">${v}</option>`;
-      }
-      let mHtml = optBlank;
-      for (let m = 0; m < 60; m++) {
-        const v = String(m).padStart(2, '0');
-        mHtml += `<option value="${v}">${v}</option>`;
-      }
-      hEl.innerHTML = hHtml;
-      mEl.innerHTML = mHtml;
+    ensureModal() {
+      if (this.modalBound) return;
+      const modal = document.getElementById('time24-picker-modal');
+      const colH = document.getElementById('tw-col-h');
+      const colM = document.getElementById('tw-col-m');
+      if (!modal || !colH || !colM) return;
 
-      const syncFromSelects = () => {
-        if (opts.optional) {
-          if (hEl.value && !mEl.value) mEl.value = '00';
-          if (!hEl.value && mEl.value) hEl.value = '00';
-          hidden.value = (hEl.value && mEl.value) ? `${hEl.value}:${mEl.value}` : '';
-          if (clearBtn) clearBtn.classList.toggle('hidden', !hidden.value);
-        } else {
-          hidden.value = `${hEl.value || '00'}:${mEl.value || '00'}`;
-        }
-        hidden.dispatchEvent(new Event('input', { bubbles: true }));
-        hidden.dispatchEvent(new Event('change', { bubbles: true }));
+      colH.innerHTML = Array.from({ length: 24 }, (_, i) => {
+        const v = String(i).padStart(2, '0');
+        return `<div class="tw-item" data-tw-h="${i}" role="option">${v}</div>`;
+      }).join('');
+      colM.innerHTML = Array.from({ length: 60 }, (_, i) => {
+        const v = String(i).padStart(2, '0');
+        return `<div class="tw-item" data-tw-m="${i}" role="option">${v}</div>`;
+      }).join('');
+
+      const bindCol = (col, max, onChange) => {
+        let raf = 0;
+        col.addEventListener('scroll', () => {
+          if (raf) cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(() => {
+            const idx = Math.max(0, Math.min(max, Math.round(col.scrollTop / Time24.ITEM_H)));
+            onChange(idx);
+          });
+        }, { passive: true });
+
+        // Click item to snap smoothly to center
+        col.addEventListener('click', (e) => {
+          const item = e.target.closest('.tw-item');
+          if (!item) return;
+          const idx = item.dataset.twH !== undefined ? parseInt(item.dataset.twH, 10) : parseInt(item.dataset.twM, 10);
+          if (!isNaN(idx)) {
+            col.scrollTo({ top: idx * Time24.ITEM_H, behavior: 'smooth' });
+            onChange(idx);
+          }
+        });
+
+        // Desktop drag-to-scroll support
+        let dragging = false;
+        let startY = 0;
+        let startTop = 0;
+        let moved = false;
+        col.addEventListener('mousedown', (e) => {
+          dragging = true;
+          moved = false;
+          startY = e.clientY;
+          startTop = col.scrollTop;
+          col.style.scrollSnapType = 'none';
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!dragging) return;
+          const dy = e.clientY - startY;
+          if (Math.abs(dy) > 4) moved = true;
+          col.scrollTop = startTop - dy;
+        });
+        window.addEventListener('mouseup', () => {
+          if (!dragging) return;
+          dragging = false;
+          col.style.scrollSnapType = 'y mandatory';
+          if (moved) {
+            const idx = Math.max(0, Math.min(max, Math.round(col.scrollTop / Time24.ITEM_H)));
+            col.scrollTo({ top: idx * Time24.ITEM_H, behavior: 'smooth' });
+            onChange(idx);
+          }
+        });
       };
 
-      hEl.addEventListener('change', syncFromSelects);
-      mEl.addEventListener('change', syncFromSelects);
+      bindCol(colH, 23, (h) => { this.selH = h; this.syncWheelUI(); });
+      bindCol(colM, 59, (m) => { this.selM = m; this.syncWheelUI(); });
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) this.close();
+        const preset = e.target.closest('[data-tw-min]');
+        if (preset) {
+          const m = parseInt(preset.dataset.twMin, 10) || 0;
+          this.selM = m;
+          colM.scrollTo({ top: m * Time24.ITEM_H, behavior: 'smooth' });
+          this.syncWheelUI();
+        }
+      });
+
+      document.getElementById('tw-btn-cancel').addEventListener('click', () => this.close());
+      document.getElementById('tw-btn-now').addEventListener('click', () => {
+        const [nh, nm] = Utils.nowTimeHHMM().split(':').map(Number);
+        this.selH = nh;
+        this.selM = nm;
+        colH.scrollTo({ top: nh * Time24.ITEM_H, behavior: 'smooth' });
+        colM.scrollTo({ top: nm * Time24.ITEM_H, behavior: 'smooth' });
+        this.syncWheelUI();
+      });
+      document.getElementById('tw-btn-clear').addEventListener('click', () => {
+        if (this.activeId) {
+          this.set(this.activeId, '', true);
+        }
+        this.close();
+      });
+      document.getElementById('tw-btn-confirm').addEventListener('click', () => {
+        if (this.activeId) {
+          const hh = String(this.selH).padStart(2, '0');
+          const mm = String(this.selM).padStart(2, '0');
+          this.set(this.activeId, `${hh}:${mm}`, true);
+        }
+        this.close();
+      });
+
+      this.modalBound = true;
+    },
+
+    syncWheelUI() {
+      const hh = String(this.selH).padStart(2, '0');
+      const mm = String(this.selM).padStart(2, '0');
+      const readout = document.getElementById('tw-readout');
+      if (readout) readout.textContent = `${hh}:${mm} น.`;
+
+      document.querySelectorAll('#tw-col-h .tw-item').forEach((el, idx) => {
+        el.classList.toggle('active', idx === this.selH);
+      });
+      document.querySelectorAll('#tw-col-m .tw-item').forEach((el, idx) => {
+        el.classList.toggle('active', idx === this.selM);
+      });
+      document.querySelectorAll('.tw-preset-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.twMin === mm);
+      });
+    },
+
+    open(id, title) {
+      this.ensureModal();
+      const modal = document.getElementById('time24-picker-modal');
+      const colH = document.getElementById('tw-col-h');
+      const colM = document.getElementById('tw-col-m');
+      const hidden = document.getElementById(id);
+      if (!modal || !hidden) return;
+
+      this.activeId = id;
+      const cfg = this.fields[id] || {};
+      document.getElementById('tw-title').textContent = title || 'เลือกเวลา';
+      document.getElementById('tw-btn-clear').classList.toggle('hidden', !cfg.optional);
+
+      let initial = (hidden.value || '').trim();
+      if (!initial || !initial.includes(':')) {
+        // If end time is empty, start wheel near start time or current time for quick scrolling
+        const fallback = (id === 'le-to-time' && document.getElementById('le-time')?.value) || Utils.nowTimeHHMM();
+        initial = fallback;
+      }
+      const [rh, rm] = initial.split(':').map((n) => parseInt(n, 10) || 0);
+      this.selH = Math.max(0, Math.min(23, rh));
+      this.selM = Math.max(0, Math.min(59, rm));
+
+      modal.classList.remove('hidden');
+      // Position wheels immediately to current value
+      colH.scrollTop = this.selH * this.ITEM_H;
+      colM.scrollTop = this.selM * this.ITEM_H;
+      this.syncWheelUI();
+    },
+
+    close() {
+      const modal = document.getElementById('time24-picker-modal');
+      if (modal) modal.classList.add('hidden');
+      this.activeId = null;
+    },
+
+    init(id, opts = {}) {
+      this.fields[id] = opts;
+      this.ensureModal();
+      const trigger = document.getElementById(`btn-${id}`);
+      const clearBtn = document.getElementById(`clear-${id}`);
+      if (trigger) {
+        trigger.addEventListener('click', () => {
+          this.open(id, trigger.dataset.time24Title);
+        });
+      }
       if (clearBtn) {
-        clearBtn.addEventListener('click', () => {
-          Time24.set(id, '');
-          hidden.dispatchEvent(new Event('input', { bubbles: true }));
+        clearBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.set(id, '', true);
         });
       }
     },
 
-    set(id, hhmm) {
-      const hEl = document.getElementById(`${id}-h`);
-      const mEl = document.getElementById(`${id}-m`);
+    set(id, hhmm, emitEvent = false) {
       const hidden = document.getElementById(id);
+      const disp = document.getElementById(`disp-${id}`);
       const clearBtn = document.getElementById(`clear-${id}`);
-      if (!hEl || !mEl || !hidden) return;
+      if (!hidden) return;
 
       const val = (hhmm || '').trim();
       if (!val || !val.includes(':')) {
-        hEl.value = '';
-        mEl.value = '';
         hidden.value = '';
+        if (disp) {
+          disp.textContent = '--:--';
+          disp.classList.add('is-placeholder');
+        }
         if (clearBtn) clearBtn.classList.add('hidden');
-        return;
+      } else {
+        const [rh, rm] = val.split(':');
+        const hh = String(Math.max(0, Math.min(23, parseInt(rh, 10) || 0))).padStart(2, '0');
+        const mm = String(Math.max(0, Math.min(59, parseInt(rm, 10) || 0))).padStart(2, '0');
+        hidden.value = `${hh}:${mm}`;
+        if (disp) {
+          disp.textContent = `${hh}:${mm} น.`;
+          disp.classList.remove('is-placeholder');
+        }
+        if (clearBtn) clearBtn.classList.remove('hidden');
       }
-      const [rh, rm] = val.split(':');
-      const hh = String(Math.max(0, Math.min(23, parseInt(rh, 10) || 0))).padStart(2, '0');
-      const mm = String(Math.max(0, Math.min(59, parseInt(rm, 10) || 0))).padStart(2, '0');
-      hEl.value = hh;
-      mEl.value = mm;
-      hidden.value = `${hh}:${mm}`;
-      if (clearBtn) clearBtn.classList.remove('hidden');
+      if (emitEvent) {
+        hidden.dispatchEvent(new Event('input', { bubbles: true }));
+        hidden.dispatchEvent(new Event('change', { bubbles: true }));
+      }
     }
   };
 
@@ -2285,6 +2434,8 @@
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        const tw = document.getElementById('time24-picker-modal');
+        if (tw && !tw.classList.contains('hidden')) { Time24.close(); return; }
         const lb = document.getElementById('image-lightbox');
         if (lb && !lb.classList.contains('hidden')) { closeLightbox(); return; }
         closeModal();

@@ -232,24 +232,25 @@
                 </div>
               </div>
 
-              <!-- Row 2: Time + To Time + Total (24-Hour Picker) -->
+              <!-- Row 2: Start Time + End Time + Total (Unified 24-Hour Scroll-Wheel Picker) -->
               <div class="entry-grid-time">
                 <div class="field">
-                  <label for="le-time-h">เวลาเริ่ม <span class="req">*</span></label>
+                  <label for="btn-le-time">เวลาเริ่ม <span class="req">*</span></label>
                   <div class="time24-box" id="box-le-time">
-                    <select id="le-time-h" aria-label="ชั่วโมงเริ่ม"></select>
-                    <span class="time24-colon">:</span>
-                    <select id="le-time-m" aria-label="นาทีเริ่ม"></select>
-                    <span class="time24-unit">น.</span>
+                    <button type="button" class="time24-trigger" id="btn-le-time" data-time24-open="le-time" data-time24-title="เลือกเวลาเริ่ม">
+                      <span class="time24-display" id="disp-le-time">00:00 น.</span>
+                      <svg class="time24-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    </button>
                   </div>
                   <input type="hidden" id="le-time" />
                 </div>
                 <div class="field">
-                  <label for="le-to-time-h">เวลาเสร็จ <span class="req hidden" id="le-to-time-req">*</span></label>
+                  <label for="btn-le-to-time">เวลาเสร็จ <span class="req hidden" id="le-to-time-req">*</span></label>
                   <div class="time24-box" id="box-le-to-time">
-                    <select id="le-to-time-h" aria-label="ชั่วโมงเสร็จ"></select>
-                    <span class="time24-colon">:</span>
-                    <select id="le-to-time-m" aria-label="นาทีเสร็จ"></select>
+                    <button type="button" class="time24-trigger" id="btn-le-to-time" data-time24-open="le-to-time" data-time24-title="เลือกเวลาเสร็จ">
+                      <span class="time24-display is-placeholder" id="disp-le-to-time">--:--</span>
+                      <svg class="time24-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    </button>
                     <button type="button" class="time24-clear hidden" id="clear-le-to-time" title="ล้างเวลาเสร็จ">✕</button>
                   </div>
                   <input type="hidden" id="le-to-time" />
@@ -464,12 +465,12 @@
                   <input type="date" id="wo-date" required />
                 </div>
                 <div class="field">
-                  <label for="wo-time-h">เวลาที่พบ <span class="req">*</span></label>
+                  <label for="btn-wo-time">เวลาที่พบ <span class="req">*</span></label>
                   <div class="time24-box" id="box-wo-time">
-                    <select id="wo-time-h" aria-label="ชั่วโมงที่พบ"></select>
-                    <span class="time24-colon">:</span>
-                    <select id="wo-time-m" aria-label="นาทีที่พบ"></select>
-                    <span class="time24-unit">น.</span>
+                    <button type="button" class="time24-trigger" id="btn-wo-time" data-time24-open="wo-time" data-time24-title="เลือกเวลาที่พบ">
+                      <span class="time24-display" id="disp-wo-time">00:00 น.</span>
+                      <svg class="time24-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    </button>
                   </div>
                   <input type="hidden" id="wo-time" />
                 </div>
@@ -1097,6 +1098,42 @@
       </div>
       <div class="modal-body" id="modal-body"></div>
       <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Unified Mobile-Style 24-Hour Scroll-Wheel Time Picker -->
+  <div class="tw-backdrop hidden" id="time24-picker-modal" role="dialog" aria-modal="true" aria-labelledby="tw-title">
+    <div class="tw-sheet">
+      <div class="tw-header">
+        <div>
+          <div class="tw-title" id="tw-title">เลือกเวลา</div>
+          <div class="tw-sub">เลื่อนขึ้น-ลง หรือแตะตัวเลข (ระบบ 24 ชม.)</div>
+        </div>
+        <div class="tw-readout" id="tw-readout">08:00 น.</div>
+      </div>
+      <div class="tw-col-heads">
+        <span>ชั่วโมง (00–23)</span>
+        <span>นาที (00–59)</span>
+      </div>
+      <div class="tw-stage">
+        <div class="tw-highlight" aria-hidden="true"><span class="tw-highlight-colon">:</span></div>
+        <div class="tw-fade tw-fade-top" aria-hidden="true"></div>
+        <div class="tw-fade tw-fade-bottom" aria-hidden="true"></div>
+        <div class="tw-col" id="tw-col-h" role="listbox" aria-label="ชั่วโมง"></div>
+        <div class="tw-col" id="tw-col-m" role="listbox" aria-label="นาที"></div>
+      </div>
+      <div class="tw-presets">
+        <button type="button" class="tw-preset-btn" data-tw-min="00">:00</button>
+        <button type="button" class="tw-preset-btn" data-tw-min="15">:15</button>
+        <button type="button" class="tw-preset-btn" data-tw-min="30">:30</button>
+        <button type="button" class="tw-preset-btn" data-tw-min="45">:45</button>
+      </div>
+      <div class="tw-footer">
+        <button type="button" class="btn btn-outline btn-sm" id="tw-btn-now">🕒 ตอนนี้</button>
+        <button type="button" class="btn btn-outline btn-sm hidden" id="tw-btn-clear">ล้าง</button>
+        <button type="button" class="btn btn-outline btn-sm" id="tw-btn-cancel">ยกเลิก</button>
+        <button type="button" class="btn btn-primary btn-sm tw-btn-confirm" id="tw-btn-confirm">✓ ตกลง</button>
+      </div>
     </div>
   </div>
 
