@@ -1033,33 +1033,33 @@
       const normTime = (v) => {
         if (!v) return '';
         const s = String(v).trim().replace(/^'+/, '');
-        // Plain HH:MM or HH:MM:SS (optional " น.")
-        const plain = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?(?:\s*น\.?)?$/);
+        // Plain HH:MM or HH:MM:SS with optional AM/PM or Thai น./ก่อนเที่ยง/หลังเที่ยง
+        const plain = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM|ก่อนเที่ยง|หลังเที่ยง|น\.?)?$/i);
         if (plain) {
-          return `${String(parseInt(plain[1], 10)).padStart(2, '0')}:${plain[2]}`;
+          let h = parseInt(plain[1], 10);
+          const mer = (plain[3] || '').toUpperCase();
+          if ((mer === 'PM' || plain[3] === 'หลังเที่ยง') && h < 12) h += 12;
+          if ((mer === 'AM' || plain[3] === 'ก่อนเที่ยง') && h === 12) h = 0;
+          return `${String(h).padStart(2, '0')}:${plain[2]}`;
         }
         // CRITICAL FIX: Google Sheets turns "12:00" into "Sat Dec 30 1899 12:00:00 GMT+0642 (Indochina Time)".
-        // Passing 1899 dates to new Date() on iPhone Safari shifts time by +06:42 (1899 Bangkok LMT)!
         // Extract HH:MM directly from the string without browser timezone re-conversion.
         const gmtMatch = s.match(/\b(\d{1,2}):(\d{2})(?::\d{2})?\s*(?:GMT|UTC)/i);
         if (gmtMatch) {
           return `${String(parseInt(gmtMatch[1], 10)).padStart(2, '0')}:${gmtMatch[2]}`;
         }
+        // ISO UTC string e.g. 1899-12-30T05:00:00.000Z (fixed +07:00 without 1899 LMT -18m error)
+        const isoMatch = s.match(/^(\d{4})-\d{2}-\d{2}T(\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?Z$/i);
+        if (isoMatch) {
+          const dUtc = new Date(s);
+          if (!isNaN(dUtc.getTime())) {
+            const shifted = new Date(dUtc.getTime() + 7 * 60 * 60 * 1000);
+            return `${String(shifted.getUTCHours()).padStart(2, '0')}:${String(shifted.getUTCMinutes()).padStart(2, '0')}`;
+          }
+        }
         const d = new Date(s);
         if (isNaN(d.getTime())) return s;
-        try {
-          const parts = new Intl.DateTimeFormat('en-GB', {
-            timeZone: 'Asia/Bangkok',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false
-          }).formatToParts(d);
-          const hh = parts.find((p) => p.type === 'hour')?.value || '00';
-          const mm = parts.find((p) => p.type === 'minute')?.value || '00';
-          return `${hh === '24' ? '00' : hh}:${mm}`;
-        } catch {
-          return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-        }
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
       };
 
       const logEntries = (Array.isArray(remote.logEntries) ? remote.logEntries : []).map((l) => {
