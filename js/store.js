@@ -503,7 +503,7 @@
         department: 'รีไฟน์ LE',
         machineNumber: '07P24-1',
         machineName: 'Wash water pump No.1',
-        maintenanceTeam: 'ซ่อมบำรุงเครื่องกล (Mechanical)',
+        maintenanceTeam: 'ซ่อมบำรุงเครื่องกล (M&C)',
         urgency: 'urgent',
         symptom: 'สายน้ำซีลปั๊มน้ำร้อน Filter press 07P24-1 รั่วซึมระหว่างเดินเครื่อง ต้องการเปลี่ยนสายทนความร้อนและเช็คแคลมป์รัด',
         requester: 'พัฒนพงษ์',
@@ -527,7 +527,7 @@
         department: 'รีไฟน์ LE',
         machineNumber: 'M305-BC-002',
         machineName: 'Silo#2 Belt conbeyor No,9#',
-        maintenanceTeam: 'ซ่อมบำรุงไฟฟ้า (Electrical)',
+        maintenanceTeam: 'ซ่อมบำรุงไฟฟ้า',
         urgency: 'breakdown',
         symptom: 'หยุดโหลดน้ำตาล สายพานยาว 03H15 สาย terminal ไหม้ magnetic และ Overload เสื่อมสภาพ',
         requester: 'ต้นตระการ',
@@ -968,9 +968,21 @@
           const item = this.getLogById(payload.record.id);
           if (item && res.photos.length) { item.photos = res.photos; this.persist(); }
         }
-        if (action === 'upsert_wo' && Array.isArray(res.photos) && payload.record) {
+        if (action === 'upsert_wo' && payload.record) {
           const item = this.getWorkOrderById(payload.record.id);
-          if (item && res.photos.length) { item.photos = res.photos; item.photo = res.photos[0] || ''; this.persist(); }
+          if (item) {
+            let changed = false;
+            if (Array.isArray(res.photos) && res.photos.length) {
+              item.photos = res.photos;
+              item.photo = res.photos[0] || '';
+              changed = true;
+            }
+            if (Array.isArray(res.afterPhotos) && res.afterPhotos.length) {
+              item.afterPhotos = res.afterPhotos;
+              changed = true;
+            }
+            if (changed) this.persist();
+          }
         }
         if (action === 'upsert_concern' && payload.record) {
           const item = this.getConcernById(payload.record.id);
@@ -1022,7 +1034,9 @@
       const workOrders = (Array.isArray(remote.workOrders) ? remote.workOrders : []).map((w) => ({
         ...w,
         date: normDate(w.date),
-        time: normTime(w.time)
+        time: normTime(w.time),
+        photos: Array.isArray(w.photos) ? w.photos : (w.photo ? [w.photo] : []),
+        afterPhotos: Array.isArray(w.afterPhotos) ? w.afterPhotos : []
       }));
 
       const concerns = (Array.isArray(remote.concerns) ? remote.concerns : []).map((c) => ({

@@ -414,7 +414,7 @@
           ${(() => {
             const imgs = Array.isArray(wo.photos) && wo.photos.length ? wo.photos : (wo.photo ? [wo.photo] : []);
             if (!imgs.length) return '';
-            return `<div class="print-section"><h3>รูปภาพประกอบจุดชำรุด / หลังซ่อม</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">${imgs.map((src) => `<div style="text-align:center;"><img src="${src}" style="max-width:100%;max-height:210px;border:1px solid #cbd5e1;" /></div>`).join('')}</div></div>`;
+            return `<div class="print-section"><h3>รูปภาพจุดที่ชำรุด / ก่อนซ่อม (Before Repair)</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">${imgs.map((src) => `<div style="text-align:center;"><img src="${src}" style="max-width:100%;max-height:200px;border:1px solid #cbd5e1;" /></div>`).join('')}</div></div>`;
           })()}
 
           <div class="print-section">
@@ -442,6 +442,12 @@
               </tr>
             </table>
           </div>
+
+          ${(() => {
+            const afterImgs = Array.isArray(wo.afterPhotos) ? wo.afterPhotos.filter(Boolean) : [];
+            if (!afterImgs.length) return '';
+            return `<div class="print-section"><h3>รูปภาพหลังดำเนินการซ่อม / ตรวจรับงาน (After Repair)</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">${afterImgs.map((src) => `<div style="text-align:center;"><img src="${src}" style="max-width:100%;max-height:200px;border:1px solid #10b981;" /></div>`).join('')}</div></div>`;
+          })()}
 
           <div class="print-signatures" style="grid-template-columns:1fr 1fr 1fr;gap:16px;">
             <div class="print-sign-box">

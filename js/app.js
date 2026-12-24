@@ -42,6 +42,7 @@
     logPhotos: [],
     woFormCollapsed: true,
     woPhotos: [],
+    woAfterPhotos: [],
     trackerDisplayMode: 'list', // 'list' | 'board'
     photoBeforeData: '',
     photoAfterData: '',
@@ -167,6 +168,77 @@
      ======================================================================== */
   const STOP_MELT_TYPE = 'หยุดละลายน้ำตาล/หยุดโหลดน้ำตาล';
 
+  /* ---------- 24-Hour Time Picker Controller (00-23 : 00-59) ---------- */
+  const Time24 = {
+    init(id, opts = {}) {
+      const hEl = document.getElementById(`${id}-h`);
+      const mEl = document.getElementById(`${id}-m`);
+      const hidden = document.getElementById(id);
+      const clearBtn = document.getElementById(`clear-${id}`);
+      if (!hEl || !mEl || !hidden) return;
+
+      const optBlank = opts.optional ? '<option value="">--</option>' : '';
+      let hHtml = optBlank;
+      for (let h = 0; h < 24; h++) {
+        const v = String(h).padStart(2, '0');
+        hHtml += `<option value="${v}">${v}</option>`;
+      }
+      let mHtml = optBlank;
+      for (let m = 0; m < 60; m++) {
+        const v = String(m).padStart(2, '0');
+        mHtml += `<option value="${v}">${v}</option>`;
+      }
+      hEl.innerHTML = hHtml;
+      mEl.innerHTML = mHtml;
+
+      const syncFromSelects = () => {
+        if (opts.optional) {
+          if (hEl.value && !mEl.value) mEl.value = '00';
+          if (!hEl.value && mEl.value) hEl.value = '00';
+          hidden.value = (hEl.value && mEl.value) ? `${hEl.value}:${mEl.value}` : '';
+          if (clearBtn) clearBtn.classList.toggle('hidden', !hidden.value);
+        } else {
+          hidden.value = `${hEl.value || '00'}:${mEl.value || '00'}`;
+        }
+        hidden.dispatchEvent(new Event('input', { bubbles: true }));
+        hidden.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+
+      hEl.addEventListener('change', syncFromSelects);
+      mEl.addEventListener('change', syncFromSelects);
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          Time24.set(id, '');
+          hidden.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+      }
+    },
+
+    set(id, hhmm) {
+      const hEl = document.getElementById(`${id}-h`);
+      const mEl = document.getElementById(`${id}-m`);
+      const hidden = document.getElementById(id);
+      const clearBtn = document.getElementById(`clear-${id}`);
+      if (!hEl || !mEl || !hidden) return;
+
+      const val = (hhmm || '').trim();
+      if (!val || !val.includes(':')) {
+        hEl.value = '';
+        mEl.value = '';
+        hidden.value = '';
+        if (clearBtn) clearBtn.classList.add('hidden');
+        return;
+      }
+      const [rh, rm] = val.split(':');
+      const hh = String(Math.max(0, Math.min(23, parseInt(rh, 10) || 0))).padStart(2, '0');
+      const mm = String(Math.max(0, Math.min(59, parseInt(rm, 10) || 0))).padStart(2, '0');
+      hEl.value = hh;
+      mEl.value = mm;
+      hidden.value = `${hh}:${mm}`;
+      if (clearBtn) clearBtn.classList.remove('hidden');
+    }
+  };
+
   function updateComputedDuration() {
     const t1 = document.getElementById('le-time').value;
     const t2 = document.getElementById('le-to-time').value;
@@ -181,6 +253,8 @@
     const toTimeReq = document.getElementById('le-to-time-req');
     const timeEl = document.getElementById('le-time');
     const toTimeEl = document.getElementById('le-to-time');
+    const timeBox = document.getElementById('box-le-time');
+    const toTimeBox = document.getElementById('box-le-to-time');
     const detailEl = document.getElementById('le-detail');
     const submitBtn = document.getElementById('btn-submit-log');
 
@@ -193,15 +267,15 @@
       const missingToTime = !toTimeEl.value;
       const missingDetail = !detailEl.value.trim();
 
-      timeEl.classList.toggle('field-highlight-req', missingTime);
-      toTimeEl.classList.toggle('field-highlight-req', missingToTime);
+      if (timeBox) timeBox.classList.toggle('field-highlight-req', missingTime);
+      if (toTimeBox) toTimeBox.classList.toggle('field-highlight-req', missingToTime);
       detailEl.classList.toggle('field-highlight-req', missingDetail);
 
       submitBtn.disabled = missingTime || missingToTime || missingDetail;
     } else {
       detailEl.placeholder = 'ระบุเหตุการณ์ ปัญหาที่พบ ค่าพารามิเตอร์ที่ปรับ หรือการแก้ไขที่ดำเนินการแล้ว';
-      timeEl.classList.remove('field-highlight-req');
-      toTimeEl.classList.remove('field-highlight-req');
+      if (timeBox) timeBox.classList.remove('field-highlight-req');
+      if (toTimeBox) toTimeBox.classList.remove('field-highlight-req');
       detailEl.classList.remove('field-highlight-req');
       submitBtn.disabled = false;
     }
@@ -262,8 +336,8 @@
     document.getElementById('shift-entry-form').reset();
     document.getElementById('le-id').value = '';
     document.getElementById('le-date').value = Utils.todayISO();
-    document.getElementById('le-time').value = Utils.nowTimeHHMM();
-    document.getElementById('le-to-time').value = '';
+    Time24.set('le-time', Utils.nowTimeHHMM());
+    Time24.set('le-to-time', '');
     document.getElementById('le-total').value = '';
     document.getElementById('le-type').value = 'การสื่อสารทั่วไป';
     document.getElementById('le-dept').value = 'รีไฟน์ LE';
@@ -289,8 +363,8 @@
 
     document.getElementById('le-id').value = entry.id;
     document.getElementById('le-date').value = entry.date || Utils.todayISO();
-    document.getElementById('le-time').value = entry.time || '';
-    document.getElementById('le-to-time').value = entry.toTime || '';
+    Time24.set('le-time', entry.time || Utils.nowTimeHHMM());
+    Time24.set('le-to-time', entry.toTime || '');
     updateComputedDuration();
 
     const typeEl = document.getElementById('le-type');
@@ -566,8 +640,23 @@
     }
     container.innerHTML = state.woPhotos.map((src, idx) => `
       <div class="photo-thumb-item">
-        <img src="${src}" alt="ภาพใบแจ้งซ่อม ${idx + 1}" data-zoom-group="wo-form" data-zoom-idx="${idx}" title="แตะเพื่อซูมขยาย" />
-        <button type="button" class="photo-thumb-del" data-remove-wo-photo="${idx}" aria-label="ลบรูปที่ ${idx + 1}">✕</button>
+        <img src="${src}" alt="ภาพก่อนซ่อม ${idx + 1}" data-zoom-group="wo-form" data-zoom-idx="${idx}" title="แตะเพื่อซูมขยาย" />
+        <button type="button" class="photo-thumb-del" data-remove-wo-photo="${idx}" aria-label="ลบรูปก่อนซ่อมที่ ${idx + 1}">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function renderWoAfterPhotoPreview() {
+    const container = document.getElementById('preview-wo-after-photo');
+    if (!container) return;
+    if (!state.woAfterPhotos.length) {
+      container.innerHTML = '';
+      return;
+    }
+    container.innerHTML = state.woAfterPhotos.map((src, idx) => `
+      <div class="photo-thumb-item">
+        <img src="${src}" alt="ภาพหลังซ่อม ${idx + 1}" data-zoom-group="wo-after-form" data-zoom-idx="${idx}" title="แตะเพื่อซูมขยาย" />
+        <button type="button" class="photo-thumb-del" data-remove-wo-after-photo="${idx}" aria-label="ลบรูปหลังซ่อมที่ ${idx + 1}">✕</button>
       </div>
     `).join('');
   }
@@ -577,7 +666,7 @@
     let added = 0;
     for (const file of Array.from(fileList)) {
       if (state.woPhotos.length >= MAX_LOG_PHOTOS) {
-        showToast(`แนบได้สูงสุด ${MAX_LOG_PHOTOS} รูปต่อใบแจ้งซ่อม`, 'warn');
+        showToast(`แนบรูปก่อนซ่อมได้สูงสุด ${MAX_LOG_PHOTOS} รูป`, 'warn');
         break;
       }
       try {
@@ -590,7 +679,29 @@
     }
     if (added > 0) {
       renderWoPhotoPreview();
-      showToast(`เพิ่มรูปภาพในใบแจ้งซ่อมแล้ว ${added} รูป`, 'success');
+      showToast(`เพิ่มรูปก่อนซ่อมแล้ว ${added} รูป`, 'success');
+    }
+  }
+
+  async function handleWoAfterPhotoFiles(fileList) {
+    if (!fileList || !fileList.length) return;
+    let added = 0;
+    for (const file of Array.from(fileList)) {
+      if (state.woAfterPhotos.length >= MAX_LOG_PHOTOS) {
+        showToast(`แนบรูปหลังซ่อมได้สูงสุด ${MAX_LOG_PHOTOS} รูป`, 'warn');
+        break;
+      }
+      try {
+        const compressed = await Utils.compressImage(file, 900, 0.72);
+        state.woAfterPhotos.push(compressed);
+        added += 1;
+      } catch (err) {
+        showToast(err.message || 'ไม่สามารถอ่านไฟล์รูปภาพได้', 'warn');
+      }
+    }
+    if (added > 0) {
+      renderWoAfterPhotoPreview();
+      showToast(`เพิ่มรูปหลังซ่อมแล้ว ${added} รูป`, 'success');
     }
   }
 
@@ -599,7 +710,7 @@
     document.getElementById('wo-id').value = '';
     document.getElementById('wo-linked-log-id').value = '';
     document.getElementById('wo-date').value = Utils.todayISO();
-    document.getElementById('wo-time').value = Utils.nowTimeHHMM();
+    Time24.set('wo-time', Utils.nowTimeHHMM());
     document.getElementById('wo-dept').value = 'รีไฟน์ LE';
     document.getElementById('wo-urgency').value = 'urgent';
     document.getElementById('wo-status').value = 'requested';
@@ -612,7 +723,9 @@
     document.getElementById('wo-btn-submit').textContent = '💾 บันทึกใบงานแจ้งซ่อม';
     document.getElementById('btn-cancel-edit-wo').classList.add('hidden');
     state.woPhotos = [];
+    state.woAfterPhotos = [];
     renderWoPhotoPreview();
+    renderWoAfterPhotoPreview();
   }
 
   function openCreateWorkOrderFromLog(logId) {
@@ -623,7 +736,7 @@
 
     document.getElementById('wo-linked-log-id').value = log.id;
     document.getElementById('wo-date').value = log.date || Utils.todayISO();
-    document.getElementById('wo-time').value = log.time || Utils.nowTimeHHMM();
+    Time24.set('wo-time', log.time || Utils.nowTimeHHMM());
     document.getElementById('wo-dept').value = log.department || 'รีไฟน์ LE';
     document.getElementById('wo-machine-no').value = log.machineNumber || '';
     const foundM = Machines ? Machines.findByCode(log.machineNumber) : null;
@@ -637,11 +750,11 @@
     // Smart auto-suggest Maintenance Team & Urgency from detail text
     const txt = (log.detail || '').toLowerCase();
     if (txt.includes('terminal') || txt.includes('magnetic') || txt.includes('overload') || txt.includes('มอเตอร์') || txt.includes('ไฟ')) {
-      document.getElementById('wo-team').value = 'ซ่อมบำรุงไฟฟ้า (Electrical)';
+      document.getElementById('wo-team').value = 'ซ่อมบำรุงไฟฟ้า';
     } else if (txt.includes('valve') || txt.includes('วาล์ว') || txt.includes('เครื่องมือวัด') || txt.includes('เซ็นเซอร์')) {
-      document.getElementById('wo-team').value = 'เครื่องมือวัดและควบคุม (Instrument)';
+      document.getElementById('wo-team').value = 'เครื่องมือวัด Instrument';
     } else {
-      document.getElementById('wo-team').value = 'ซ่อมบำรุงเครื่องกล (Mechanical)';
+      document.getElementById('wo-team').value = 'ซ่อมบำรุงเครื่องกล (M&C)';
     }
     if (txt.includes('หยุดโหลด') || txt.includes('หยุดละลาย') || (log.totalMinutes && log.totalMinutes >= 30)) {
       document.getElementById('wo-urgency').value = 'breakdown';
@@ -671,14 +784,22 @@
     document.getElementById('wo-id').value = wo.id;
     document.getElementById('wo-linked-log-id').value = wo.linkedLogId || '';
     document.getElementById('wo-date').value = wo.date || Utils.todayISO();
-    document.getElementById('wo-time').value = wo.time || '';
+    Time24.set('wo-time', wo.time || Utils.nowTimeHHMM());
     const reqEl = document.getElementById('wo-requester');
     ensureSelectOption(reqEl, wo.requester || '');
     reqEl.value = wo.requester || '';
     document.getElementById('wo-machine-no').value = wo.machineNumber || '';
     document.getElementById('wo-machine-name').value = wo.machineName || '';
     document.getElementById('wo-dept').value = wo.department || 'รีไฟน์ LE';
-    document.getElementById('wo-team').value = wo.maintenanceTeam || 'ซ่อมบำรุงเครื่องกล (Mechanical)';
+    const teamEl = document.getElementById('wo-team');
+    const legacyTeamMap = {
+      'ซ่อมบำรุงเครื่องกล (Mechanical)': 'ซ่อมบำรุงเครื่องกล (M&C)',
+      'ซ่อมบำรุงไฟฟ้า (Electrical)': 'ซ่อมบำรุงไฟฟ้า',
+      'เครื่องมือวัดและควบคุม (Instrument)': 'เครื่องมือวัด Instrument'
+    };
+    const teamVal = legacyTeamMap[wo.maintenanceTeam] || wo.maintenanceTeam || 'ซ่อมบำรุงเครื่องกล (M&C)';
+    ensureSelectOption(teamEl, teamVal);
+    teamEl.value = teamVal;
     document.getElementById('wo-urgency').value = wo.urgency || 'urgent';
     document.getElementById('wo-symptom').value = wo.symptom || '';
     document.getElementById('wo-status').value = wo.status || 'requested';
@@ -689,7 +810,9 @@
     document.getElementById('wo-action').value = wo.actionTaken || '';
     document.getElementById('wo-parts').value = wo.partsUsed || '';
     state.woPhotos = Array.isArray(wo.photos) ? [...wo.photos] : (wo.photo ? [wo.photo] : []);
+    state.woAfterPhotos = Array.isArray(wo.afterPhotos) ? [...wo.afterPhotos] : [];
     renderWoPhotoPreview();
+    renderWoAfterPhotoPreview();
 
     if (wo.linkedLogId && wo.linkedLogCode) {
       document.getElementById('wo-linked-log-text').innerHTML =
@@ -740,7 +863,8 @@
       partsUsed: document.getElementById('wo-parts').value.trim(),
       completedAt: status === 'completed' ? `${Utils.todayISO()} ${Utils.nowTimeHHMM()}` : '',
       photos: [...state.woPhotos],
-      photo: state.woPhotos[0] || ''
+      photo: state.woPhotos[0] || '',
+      afterPhotos: [...state.woAfterPhotos]
     };
 
     const saved = Store.saveWorkOrder(payload);
@@ -805,8 +929,17 @@
 
           <div class="mconcern-title" style="cursor:pointer;margin-top:2px;" data-open-wo="${esc(w.id)}">${esc(w.symptom)}</div>
           ${(() => {
-            const imgs = Array.isArray(w.photos) && w.photos.length ? w.photos : (w.photo ? [w.photo] : []);
-            return imgs.length ? `<div class="card-photo-strip">${imgs.map((src, i) => `<img class="card-photo-thumb" src="${src}" alt="รูปซ่อม ${i + 1}" data-zoom-wo="${esc(w.id)}" data-zoom-idx="${i}" title="แตะเพื่อซูมขยาย" />`).join('')}</div>` : '';
+            const beforeImgs = Array.isArray(w.photos) && w.photos.length ? w.photos : (w.photo ? [w.photo] : []);
+            const afterImgs = Array.isArray(w.afterPhotos) ? w.afterPhotos.filter(Boolean) : [];
+            if (!beforeImgs.length && !afterImgs.length) return '';
+            let out = '<div class="wo-card-photo-group">';
+            if (beforeImgs.length) {
+              out += `<div class="wo-card-photo-row"><span class="wo-photo-badge wo-badge-before">ก่อนซ่อม</span><div class="card-photo-strip" style="margin:0;">${beforeImgs.map((src, i) => `<img class="card-photo-thumb" src="${src}" alt="รูปก่อนซ่อม ${i + 1}" data-zoom-wo="${esc(w.id)}" data-zoom-idx="${i}" title="แตะเพื่อซูมขยาย" />`).join('')}</div></div>`;
+            }
+            if (afterImgs.length) {
+              out += `<div class="wo-card-photo-row"><span class="wo-photo-badge wo-badge-after">หลังซ่อม</span><div class="card-photo-strip" style="margin:0;">${afterImgs.map((src, i) => `<img class="card-photo-thumb" src="${src}" alt="รูปหลังซ่อม ${i + 1}" data-zoom-wo="${esc(w.id)}" data-zoom-idx="${beforeImgs.length + i}" title="แตะเพื่อซูมขยาย" />`).join('')}</div></div>`;
+            }
+            return out + '</div>';
           })()}
           <div class="mlog-meta" style="margin-top:6px;">
             <span class="pill pill-blue">${esc(w.maintenanceTeam)}</span>
@@ -873,14 +1006,26 @@
         <div class="detail-box-value">${esc(w.symptom)}</div>
       </div>
 
+      ${(() => {
+        const beforeImgs = Array.isArray(w.photos) && w.photos.length ? w.photos : (w.photo ? [w.photo] : []);
+        if (!beforeImgs.length) return '';
+        return `
+          <div class="wo-detail-photo-head"><span class="wo-photo-badge wo-badge-before">ก่อนซ่อม / จุดชำรุด</span><span>รูปภาพอาการเสีย (${beforeImgs.length} รูป)</span></div>
+          <div class="detail-photos" style="margin-bottom:12px;">${beforeImgs.map((src, idx) => `<div class="detail-photo-card"><div class="detail-box-label">ก่อนซ่อม รูปที่ ${idx + 1}</div><img src="${src}" alt="รูปก่อนซ่อม ${idx + 1}" data-zoom-wo="${esc(w.id)}" data-zoom-idx="${idx}" title="แตะเพื่อซูมขยาย" /><span class="photo-zoom-hint">🔍 แตะที่ภาพเพื่อซูมขยาย</span></div>`).join('')}</div>`;
+      })()}
+
       <div class="detail-box" style="margin-bottom:10px;background:var(--teal-soft);border-color:var(--teal-border);">
         <div class="detail-box-label" style="color:var(--teal-hover);">รายละเอียดการซ่อมแก้ไข &amp; อะไหล่ที่ใช้</div>
         <div class="detail-box-value">${esc(w.actionTaken || 'ยังไม่ได้บันทึกผลการซ่อม')}${w.partsUsed ? `\n\nอะไหล่ที่ใช้: ${esc(w.partsUsed)}` : ''}</div>
       </div>
 
       ${(() => {
-        const imgs = Array.isArray(w.photos) && w.photos.length ? w.photos : (w.photo ? [w.photo] : []);
-        return imgs.length ? `<div class="detail-photos">${imgs.map((src, idx) => `<div class="detail-photo-card"><div class="detail-box-label">รูปภาพที่ ${idx + 1}</div><img src="${src}" alt="Work Order Photo ${idx + 1}" data-zoom-wo="${esc(w.id)}" data-zoom-idx="${idx}" title="แตะเพื่อซูมขยาย" /><span class="photo-zoom-hint">🔍 แตะที่ภาพเพื่อซูมขยาย</span></div>`).join('')}</div>` : '';
+        const beforeCount = Array.isArray(w.photos) && w.photos.length ? w.photos.length : (w.photo ? 1 : 0);
+        const afterImgs = Array.isArray(w.afterPhotos) ? w.afterPhotos.filter(Boolean) : [];
+        if (!afterImgs.length) return '';
+        return `
+          <div class="wo-detail-photo-head"><span class="wo-photo-badge wo-badge-after">หลังซ่อม / ตรวจรับ</span><span>รูปภาพหลังดำเนินการซ่อม (${afterImgs.length} รูป)</span></div>
+          <div class="detail-photos">${afterImgs.map((src, idx) => `<div class="detail-photo-card"><div class="detail-box-label">หลังซ่อม รูปที่ ${idx + 1}</div><img src="${src}" alt="รูปหลังซ่อม ${idx + 1}" data-zoom-wo="${esc(w.id)}" data-zoom-idx="${beforeCount + idx}" title="แตะเพื่อซูมขยาย" /><span class="photo-zoom-hint">🔍 แตะที่ภาพเพื่อซูมขยาย</span></div>`).join('')}</div>`;
       })()}
     `;
 
@@ -1935,6 +2080,16 @@
     });
     document.getElementById('btn-wo-camera').addEventListener('click', () => document.getElementById('wo-camera-input').click());
     document.getElementById('btn-wo-upload').addEventListener('click', () => document.getElementById('wo-photo').click());
+    document.getElementById('wo-after-photo').addEventListener('change', async (e) => {
+      await handleWoAfterPhotoFiles(e.target.files);
+      e.target.value = '';
+    });
+    document.getElementById('wo-after-camera-input').addEventListener('change', async (e) => {
+      await handleWoAfterPhotoFiles(e.target.files);
+      e.target.value = '';
+    });
+    document.getElementById('btn-wo-after-camera').addEventListener('click', () => document.getElementById('wo-after-camera-input').click());
+    document.getElementById('btn-wo-after-upload').addEventListener('click', () => document.getElementById('wo-after-photo').click());
 
     // Shift log photo capture & upload
     document.getElementById('btn-le-camera').addEventListener('click', () => document.getElementById('le-camera-input').click());
@@ -1983,7 +2138,7 @@
     document.getElementById('le-detail').addEventListener('input', validateStopMeltRule);
     document.getElementById('btn-set-now').addEventListener('click', () => {
       document.getElementById('le-date').value = Utils.todayISO();
-      document.getElementById('le-time').value = Utils.nowTimeHHMM();
+      Time24.set('le-time', Utils.nowTimeHHMM());
       updateComputedDuration();
       validateStopMeltRule();
     });
@@ -2138,14 +2293,20 @@
 
     // Delegated click handlers
     document.addEventListener('click', (e) => {
-      const target = e.target.closest('[data-nav-go], [data-log-page], [data-zoom-group], [data-zoom-log], [data-zoom-wo], [data-zoom-concern], [data-zoom-cf-form], [data-open-machine-picker], [data-ac-pick], [data-remove-log-photo], [data-remove-wo-photo], [data-open-log], [data-edit-log], [data-delete-log], [data-create-wo], [data-open-wo], [data-edit-wo], [data-delete-wo], [data-print-wo], [data-complete-wo-modal], [data-escalate-log], [data-open-concern], [data-edit-concern], [data-delete-concern], [data-print-concern], [data-close-concern-modal], [data-clear-photo], [data-action-export], [data-mobile-tool], #modal-close-bottom');
+      const target = e.target.closest('[data-nav-go], [data-log-page], [data-zoom-group], [data-zoom-log], [data-zoom-wo], [data-zoom-concern], [data-zoom-cf-form], [data-open-machine-picker], [data-ac-pick], [data-remove-log-photo], [data-remove-wo-photo], [data-remove-wo-after-photo], [data-open-log], [data-edit-log], [data-delete-log], [data-create-wo], [data-open-wo], [data-edit-wo], [data-delete-wo], [data-print-wo], [data-complete-wo-modal], [data-escalate-log], [data-open-concern], [data-edit-concern], [data-delete-concern], [data-print-concern], [data-close-concern-modal], [data-clear-photo], [data-action-export], [data-mobile-tool], #modal-close-bottom');
       if (!target) return;
 
       if (target.dataset.zoomGroup) {
         e.stopPropagation();
         const idx = parseInt(target.dataset.zoomIdx, 10) || 0;
-        const arr = target.dataset.zoomGroup === 'wo-form' ? state.woPhotos : state.logPhotos;
-        openLightbox(arr.map((src, i) => ({ src, label: `รูปที่ ${i + 1}` })), idx);
+        const g = target.dataset.zoomGroup;
+        if (g === 'wo-form') {
+          openLightbox(state.woPhotos.map((src, i) => ({ src, label: `ก่อนซ่อม • รูปที่ ${i + 1}` })), idx);
+        } else if (g === 'wo-after-form') {
+          openLightbox(state.woAfterPhotos.map((src, i) => ({ src, label: `หลังซ่อม • รูปที่ ${i + 1}` })), idx);
+        } else {
+          openLightbox(state.logPhotos.map((src, i) => ({ src, label: `รูปที่ ${i + 1}` })), idx);
+        }
         return;
       }
 
@@ -2174,10 +2335,15 @@
         e.stopPropagation();
         const w = Store.getWorkOrderById(target.dataset.zoomWo);
         if (w) {
-          const imgs = Array.isArray(w.photos) && w.photos.length ? w.photos : (w.photo ? [w.photo] : []);
-          if (imgs.length) {
+          const beforeImgs = Array.isArray(w.photos) && w.photos.length ? w.photos : (w.photo ? [w.photo] : []);
+          const afterImgs = Array.isArray(w.afterPhotos) ? w.afterPhotos.filter(Boolean) : [];
+          const items = [
+            ...beforeImgs.map((src, i) => ({ src, label: `${w.code} • ก่อนซ่อม (รูปที่ ${i + 1})` })),
+            ...afterImgs.map((src, i) => ({ src, label: `${w.code} • หลังซ่อม (รูปที่ ${i + 1})` }))
+          ];
+          if (items.length) {
             const idx = parseInt(target.dataset.zoomIdx, 10) || 0;
-            openLightbox(imgs.map((src, i) => ({ src, label: `${w.code} • รูปที่ ${i + 1}` })), idx);
+            openLightbox(items, idx);
           }
         }
         return;
@@ -2213,6 +2379,15 @@
         if (!isNaN(idx)) {
           state.woPhotos.splice(idx, 1);
           renderWoPhotoPreview();
+        }
+        return;
+      }
+
+      if (target.dataset.removeWoAfterPhoto !== undefined) {
+        const idx = parseInt(target.dataset.removeWoAfterPhoto, 10);
+        if (!isNaN(idx)) {
+          state.woAfterPhotos.splice(idx, 1);
+          renderWoAfterPhotoPreview();
         }
         return;
       }
@@ -2546,6 +2721,9 @@
   document.addEventListener('DOMContentLoaded', () => {
     Store.init();
     startClock();
+    Time24.init('le-time', { optional: false });
+    Time24.init('le-to-time', { optional: true });
+    Time24.init('wo-time', { optional: false });
     bindEvents();
     bindLightboxEvents();
     bindMachineAutocomplete('le-machine');

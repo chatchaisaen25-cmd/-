@@ -199,7 +199,7 @@
             <div class="card-header entry-card-header">
               <div class="entry-header-text">
                 <h3 id="log-form-heading">📝 บันทึกข้อมูลระหว่างเปลี่ยนกะ</h3>
-                <p class="card-sub">กรอกเวลาและถึงเวลาเพื่อคำนวณเวลารวมอัตโนมัติ</p>
+                <p class="card-sub">กรอกเวลาเริ่มและเวลาเสร็จเพื่อคำนวณเวลารวมอัตโนมัติ</p>
               </div>
               <div class="action-group">
                 <button type="button" class="btn btn-outline btn-xs" id="btn-set-now">🕒 ตอนนี้</button>
@@ -232,15 +232,27 @@
                 </div>
               </div>
 
-              <!-- Row 2: Time + To Time + Total -->
+              <!-- Row 2: Time + To Time + Total (24-Hour Picker) -->
               <div class="entry-grid-time">
                 <div class="field">
-                  <label for="le-time">เวลา <span class="req">*</span></label>
-                  <input type="time" id="le-time" required />
+                  <label for="le-time-h">เวลาเริ่ม <span class="req">*</span></label>
+                  <div class="time24-box" id="box-le-time">
+                    <select id="le-time-h" aria-label="ชั่วโมงเริ่ม"></select>
+                    <span class="time24-colon">:</span>
+                    <select id="le-time-m" aria-label="นาทีเริ่ม"></select>
+                    <span class="time24-unit">น.</span>
+                  </div>
+                  <input type="hidden" id="le-time" />
                 </div>
                 <div class="field">
-                  <label for="le-to-time">ถึงเวลา <span class="req hidden" id="le-to-time-req">*</span></label>
-                  <input type="time" id="le-to-time" />
+                  <label for="le-to-time-h">เวลาเสร็จ <span class="req hidden" id="le-to-time-req">*</span></label>
+                  <div class="time24-box" id="box-le-to-time">
+                    <select id="le-to-time-h" aria-label="ชั่วโมงเสร็จ"></select>
+                    <span class="time24-colon">:</span>
+                    <select id="le-to-time-m" aria-label="นาทีเสร็จ"></select>
+                    <button type="button" class="time24-clear hidden" id="clear-le-to-time" title="ล้างเวลาเสร็จ">✕</button>
+                  </div>
+                  <input type="hidden" id="le-to-time" />
                 </div>
                 <div class="field field-total">
                   <label for="le-total">เวลารวม</label>
@@ -452,8 +464,14 @@
                   <input type="date" id="wo-date" required />
                 </div>
                 <div class="field">
-                  <label for="wo-time">เวลาที่พบ <span class="req">*</span></label>
-                  <input type="time" id="wo-time" required />
+                  <label for="wo-time-h">เวลาที่พบ <span class="req">*</span></label>
+                  <div class="time24-box" id="box-wo-time">
+                    <select id="wo-time-h" aria-label="ชั่วโมงที่พบ"></select>
+                    <span class="time24-colon">:</span>
+                    <select id="wo-time-m" aria-label="นาทีที่พบ"></select>
+                    <span class="time24-unit">น.</span>
+                  </div>
+                  <input type="hidden" id="wo-time" />
                 </div>
                 <div class="field field-total">
                   <label for="wo-requester">ผู้แจ้งซ่อม <span class="req">*</span></label>
@@ -496,10 +514,10 @@
                 <div class="field">
                   <label for="wo-team">หน่วยงานซ่อมบำรุง <span class="req">*</span></label>
                   <select id="wo-team" required>
-                    <option value="ซ่อมบำรุงเครื่องกล (Mechanical)">ซ่อมบำรุงเครื่องกล (Mechanical)</option>
-                    <option value="ซ่อมบำรุงไฟฟ้า (Electrical)">ซ่อมบำรุงไฟฟ้า (Electrical)</option>
-                    <option value="เครื่องมือวัดและควบคุม (Instrument)">เครื่องมือวัดและควบคุม (Instrument)</option>
-                    <option value="เชื่อม/สร้าง/โครงสร้าง (Welding)">เชื่อม/สร้าง/โครงสร้าง (Welding)</option>
+                    <option value="ซ่อมบำรุงเครื่องกล (M&amp;C)">ซ่อมบำรุงเครื่องกล (M&amp;C)</option>
+                    <option value="ซ่อมบำรุงไฟฟ้า">ซ่อมบำรุงไฟฟ้า</option>
+                    <option value="เครื่องมือวัด Instrument">เครื่องมือวัด Instrument</option>
+                    <option value="ซ่อมบำรุงรีไฟน์ (RM)">ซ่อมบำรุงรีไฟน์ (RM)</option>
                     <option value="ผู้รับเหมาภายนอก (Vendor)">ผู้รับเหมาภายนอก (Vendor)</option>
                   </select>
                 </div>
@@ -516,6 +534,36 @@
               <div class="field">
                 <label for="wo-symptom">อาการเสีย / ความผิดปกติที่พบ <span class="req">*</span></label>
                 <textarea id="wo-symptom" rows="2" placeholder="ระบุอาการผิดปกติ เสียงดัง รั่วซึม ทริป หรือจุดชำรุดให้ชัดเจน" required></textarea>
+              </div>
+
+              <!-- Before / Defect Photos (pulled from Shift Log or uploaded here) -->
+              <div class="wo-photo-section wo-photo-before mt-12">
+                <div class="field">
+                  <label class="wo-photo-label">
+                    <span class="wo-photo-badge wo-badge-before">ก่อนซ่อม / จุดชำรุด</span>
+                    <span>รูปภาพอาการเสีย (ดึงจากบันทึกกะ หรือถ่ายรูป/อัปโหลดเพิ่ม สูงสุด 4 รูป)</span>
+                  </label>
+                  <div class="photo-action-row">
+                    <button type="button" class="btn-photo-action" id="btn-wo-camera">
+                      <svg class="nav-svg" style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path class="svg-tint" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z" />
+                        <circle cx="12" cy="13" r="4" />
+                      </svg>
+                      <span>ถ่ายรูปก่อนซ่อม</span>
+                    </button>
+                    <button type="button" class="btn-photo-action" id="btn-wo-upload">
+                      <svg class="nav-svg" style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect class="svg-tint" x="3" y="3" width="18" height="18" rx="2.5" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <path d="m21 15-5-5L5 21" />
+                      </svg>
+                      <span>อัปโหลดรูปก่อนซ่อม</span>
+                    </button>
+                    <input type="file" id="wo-camera-input" accept="image/*" capture="environment" hidden />
+                    <input type="file" id="wo-photo" accept="image/*" multiple hidden />
+                  </div>
+                  <div class="photo-thumb-grid" id="preview-wo-photo"></div>
+                </div>
               </div>
 
               <!-- Maintenance Execution & Sign-off Section -->
@@ -559,28 +607,35 @@
                     <textarea id="wo-parts" rows="2" placeholder="ระบุรายการอะไหล่ที่ใช้ (ถ้ามี)"></textarea>
                   </div>
                 </div>
-                <div class="field mt-12">
-                  <label>รูปภาพจุดที่ชำรุด / หลังซ่อม (ถ่ายรูป หรือ อัปโหลด สูงสุด 4 รูป)</label>
-                  <div class="photo-action-row">
-                    <button type="button" class="btn-photo-action" id="btn-wo-camera">
-                      <svg class="nav-svg" style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path class="svg-tint" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z" />
-                        <circle cx="12" cy="13" r="4" />
-                      </svg>
-                      <span>ถ่ายรูป</span>
-                    </button>
-                    <button type="button" class="btn-photo-action" id="btn-wo-upload">
-                      <svg class="nav-svg" style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect class="svg-tint" x="3" y="3" width="18" height="18" rx="2.5" />
-                        <circle cx="8.5" cy="8.5" r="1.5" />
-                        <path d="m21 15-5-5L5 21" />
-                      </svg>
-                      <span>อัปโหลดรูป</span>
-                    </button>
-                    <input type="file" id="wo-camera-input" accept="image/*" capture="environment" hidden />
-                    <input type="file" id="wo-photo" accept="image/*" multiple hidden />
+
+                <!-- After-Repair Photos (Separated clearly inside Execution Section) -->
+                <div class="wo-photo-section wo-photo-after mt-12">
+                  <div class="field">
+                    <label class="wo-photo-label">
+                      <span class="wo-photo-badge wo-badge-after">หลังซ่อม / ตรวจรับ</span>
+                      <span>รูปภาพหลังดำเนินการซ่อม (ถ่ายรูป หรือ อัปโหลด สูงสุด 4 รูป)</span>
+                    </label>
+                    <div class="photo-action-row">
+                      <button type="button" class="btn-photo-action btn-photo-action-after" id="btn-wo-after-camera">
+                        <svg class="nav-svg" style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path class="svg-tint" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z" />
+                          <circle cx="12" cy="13" r="4" />
+                        </svg>
+                        <span>ถ่ายรูปหลังซ่อม</span>
+                      </button>
+                      <button type="button" class="btn-photo-action btn-photo-action-after" id="btn-wo-after-upload">
+                        <svg class="nav-svg" style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect class="svg-tint" x="3" y="3" width="18" height="18" rx="2.5" />
+                          <circle cx="8.5" cy="8.5" r="1.5" />
+                          <path d="m21 15-5-5L5 21" />
+                        </svg>
+                        <span>อัปโหลดรูปหลังซ่อม</span>
+                      </button>
+                      <input type="file" id="wo-after-camera-input" accept="image/*" capture="environment" hidden />
+                      <input type="file" id="wo-after-photo" accept="image/*" multiple hidden />
+                    </div>
+                    <div class="photo-thumb-grid" id="preview-wo-after-photo"></div>
                   </div>
-                  <div class="photo-thumb-grid" id="preview-wo-photo"></div>
                 </div>
               </div>
 
@@ -602,11 +657,11 @@
               <div class="field">
                 <select id="wf-team">
                   <option value="">ทุกหน่วยงานซ่อม</option>
-                  <option value="ซ่อมบำรุงเครื่องกล (Mechanical)">เครื่องกล</option>
-                  <option value="ซ่อมบำรุงไฟฟ้า (Electrical)">ไฟฟ้า</option>
-                  <option value="เครื่องมือวัดและควบคุม (Instrument)">เครื่องมือวัด</option>
-                  <option value="เชื่อม/สร้าง/โครงสร้าง (Welding)">เชื่อม/สร้าง</option>
-                  <option value="ผู้รับเหมาภายนอก (Vendor)">ผู้รับเหมา</option>
+                  <option value="ซ่อมบำรุงเครื่องกล (M&amp;C)">ซ่อมบำรุงเครื่องกล (M&amp;C)</option>
+                  <option value="ซ่อมบำรุงไฟฟ้า">ซ่อมบำรุงไฟฟ้า</option>
+                  <option value="เครื่องมือวัด Instrument">เครื่องมือวัด Instrument</option>
+                  <option value="ซ่อมบำรุงรีไฟน์ (RM)">ซ่อมบำรุงรีไฟน์ (RM)</option>
+                  <option value="ผู้รับเหมาภายนอก (Vendor)">ผู้รับเหมาภายนอก (Vendor)</option>
                 </select>
               </div>
               <div class="field">
